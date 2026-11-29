@@ -142,7 +142,7 @@ filing", below). You never commit to the space yourself.
    ```
 
    - When the deployment's guidance lets the pod commit in its code repos
-     (G1, the pod commit scope in swe-pod's `INSTALL.md`), run these two
+     (G1, the pod commit scope in swe-pod's `README.md`), run these two
      commands yourself for each such repo. The git gate holds.
    - Otherwise give the human these two commands for each such repo, filled
      in, and wait until the human says they have run.

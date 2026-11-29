@@ -77,7 +77,7 @@ on `main`.
   - Make and push it yourself only when the operator's guidance lets the
     pod commit in its code repos, that is, lets the lead create and push
     each `change/<id>` at the go and builders commit to it and push it (the
-    pod commit scope rule in swe-pod's `INSTALL.md`, "Rules for your
+    pod commit scope rule in swe-pod's `README.md`, "Rules for your
     guidance overlay").
   - Otherwise give the human, for each such repo, the exact commands, with
     `<checkout>` a checkout of that repo whose `origin` is its remote in
