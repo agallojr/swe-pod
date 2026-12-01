@@ -175,6 +175,7 @@ Decide each task's state by the first of these that holds. The ledger terms
      build tasks needs its own review closed as well.
    - A review task that reviews no build task, such as the whole-change
      review after verify: its own review is closed.
+   - A doc task: it has reported.
    - A test or lead task: it has reported.
 2. **blocked.** Its newest status line, later than its newest dispatch
    line, is BLOCKED or NEEDS_CONTEXT; or a not-dispatched line names it
@@ -186,7 +187,9 @@ Decide each task's state by the first of these that holds. The ledger terms
    instead once each of them has reported and every other task in its
    `after` list is done, since the review is part of their done-when. So a
    wave's review is ready once its build tasks report, and so is the
-   whole-change review of a plan whose build tasks form one wave.
+   whole-change review of a plan whose build tasks form one wave. A doc
+   task is ready once its build tasks have reported and every other task
+   in its `after` list is done.
 5. **waiting.** Anything else, held tasks included.
 
 ### Latest

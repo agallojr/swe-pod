@@ -5,7 +5,8 @@ The coding, test and other standards this project's work is held to
 (PROCESS.md §12, "Standards"). The lead surveys for them when the space is
 set up, or at the first pod in a space never surveyed, and writes this file
 through the librarian; it changes on the human's word. Build, test and review
-briefs quote the entries that apply.
+briefs quote the entries that apply, and a doc brief quotes every entry with
+area: docs.
 
 One entry per standard:
 

@@ -2,12 +2,14 @@
 
 - change: <id>
 - task: T<n>
-- actor: <handle>/<build|test>
+- actor: <handle>/<build|test|doc>
 
 <!--
 Record: changes/<id>/tasks/T<n>-report.md. A test task's report goes in its
 lane instead, as changes/<id>/evidence/<YYYYMMDDTHHMMZ>-T<n>-report.md. A
-report is a claim; the commits and the test output are the evidence. Replace
+report is a claim; the commits and the test output are the evidence. A doc
+task's report opens with ## Docs found, ## Edited, ## Created and
+## Not created, then Status, Files and Concerns (agents/swe-doc.md). Replace
 every <placeholder>, then delete these comments.
 -->
 
