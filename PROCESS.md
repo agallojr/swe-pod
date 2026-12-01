@@ -1,6 +1,6 @@
 # SWE Pod process
 
-process: swe-pod-process@6
+process: swe-pod-process@7
 
 This is the SWE Pod process, written as instructions to the agent doing the
 work. Each rule names the role it binds; where a section says "you", it means
@@ -44,7 +44,7 @@ project-level test to the Project Space.
 ```yaml
 pod: 1
 project: fvm-vqls
-process: swe-pod-process@6         # pinned PROCESS.md version
+process: swe-pod-process@7         # pinned PROCESS.md version
 repos:
   qutil: {remote: "<url>", pin: "<sha>"}
   fvm:   {remote: "<url>", pin: "<sha>"}
@@ -307,8 +307,9 @@ chooses.
 - One line each, `- P<n>: <the instruction>`, in the human's words, with
   ids local to the spec like requirement ids. A place is named by its
   environment class, as in every record.
-- An instruction the process cannot honor, such as a build task on the mesh
-  (§11), goes under Open calls with the reason instead.
+- An instruction the process cannot honor, such as a build task that
+  touches two repos in one task (§11), goes under Open calls with the reason
+  instead.
 - Approving the spec approves its planning instructions. The planner
   carries them into the plan (§4), and the lead dispatches by them (§11).
 - The human may add, change or drop one at any time. Amend the section on
@@ -1316,10 +1317,10 @@ several roles if each task runs as its own agent.
 | build | local or remote; several at once when the plan allows |
 | test | remote, on a node of the environment class the checks need; agent-class and live-class tests are costly |
 | review | anywhere |
-| doc | local, like build (§11) |
+| doc | local or remote, like build (§11) |
 
-Remote build waits on the executor git exception (§11); until then, build
-and doc run local.
+A remote build or doc task runs under a git grant (§11), which lets its
+executor push only `change/<id>`.
 
 **Single seat.** Without a mesh, one interactive session is, once the
 operator asks for a pod (§2a), its spec author (or the lead relaying to a
@@ -1402,13 +1403,19 @@ goes. Machine paths never go in a brief. Each role's definition is
 
 - **Mesh executor.** If you execute a pod task from the mesh, read the role
   definition your `task.request` names before anything else, then the brief.
-- **Build tasks run local.** Dispatch build tasks, and the doc task, with
-  `runs: local` until the mesh executor's git exception lands. A mesh
-  executor is told not to touch git, so a remote builder cannot commit to
-  `change/<id>`. The exception, deferred to the change that first puts
-  builders on remote
-  nodes, will let a `swe.build` executor commit to and push only
-  `change/<id>`, in the repo its brief names.
+- **Build and doc tasks on the mesh.** A build task or the doc task may
+  run `local` or `mesh`. A mesh executor writes no git except under a git
+  grant (PROTOCOL §5). So post a mesh build or doc task with
+  `git_grant: {repo: <repo>, branch: change/<id>}` (`mesh-post --git-grant
+  <repo>:change/<id>`), naming the one repo its brief's `touches:` lie in.
+  The task also needs `project:`, and the spec's `- approved:` line must be
+  filed first: the claiming node refuses a grant for a change that is not
+  approved. That node clones the branch into a checkout of its own. Its
+  builder commits there and pushes only `change/<id>`; the git gate refuses
+  any other ref and any force. Name the checkout in the brief as "the
+  checkout your task gives you", never as a path. The builder's report
+  gives the branch head it pushed, and the review and the next task start
+  from it. A task whose touches span two repos is two tasks.
 - **Shards.** Dispatch a sharded task's shards together, one brief per
   shard.
   - Each shard's brief holds its own plan entry and lists, in `## Task`,
@@ -1427,9 +1434,9 @@ goes. Machine paths never go in a brief. Each role's definition is
     commit set. Start no shard before it exists, and give it to every
     shard at dispatch, on its own line in the local prompt or in the mesh
     task's Context.
-  - Test shards run local and mesh together, each as its entry's `runs:`
-    and `needs:` say. Build shards run local, like every build task, until
-    the mesh executor's git exception lands.
+  - Shards run local and mesh together, each as its entry's `runs:` and
+    `needs:` say. A build shard on the mesh carries its git grant, like any
+    mesh build task.
 - **Results.** A mesh agent returns its files (report, tests, review,
   evidence) in its task result, listed under `files:` with each file's
   space-relative path and sha256: text only, at most 1048576 bytes each.

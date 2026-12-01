@@ -340,9 +340,15 @@ can advance by `after` lists, you drive this yourself. For each ready task:
      <what to return>
      ```
 
-   - Build tasks, and the doc task, run local until mesh executors may
-     commit and push to `change/<id>`. If the plan gives one `runs: mesh`,
-     run it local and record a `Ruling:` line saying so.
+   - A build task or the doc task with `runs: mesh` also carries
+     `git_grant: {repo: <repo>, branch: change/<id>}`, after `project:`
+     (`mesh-post --git-grant <repo>:change/<id>`), naming the one repo its
+     `touches:` lie in. Post it only once the spec's `- approved:` line is
+     filed: the claiming node checks it. Its brief names the checkout as
+     "the checkout your task gives you", never as a path. Its result gives
+     the branch head it pushed; start the next task and the review from it.
+     A task the claiming node blocks with `GIT GRANT` gets no other runs
+     line on your own judgment: tell the human the failed check.
 5. Record the dispatch. The line names a role, `local` or `mesh`, and an
    environment class, never a machine:
    `dispatch T<n> -> <role> (<local|mesh>, <env class|any>)[, base <repo> <sha7>]`.
@@ -368,8 +374,8 @@ lists are done:
    set.
 4. Start no shard before that commit exists. Give it to every shard at
    dispatch, on its own line in the local prompt or in the mesh task's
-   Context. Test shards run local and mesh together, each as its entry
-   says. Build shards run local, like every build task.
+   Context. Shards run local and mesh together, each as its entry says;
+   a build shard on the mesh carries its git grant.
 
 A local agent writes its outputs at their final space-relative paths. A mesh
 agent returns them as result files. You file both kinds the same way.

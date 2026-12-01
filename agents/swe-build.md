@@ -14,8 +14,10 @@ Project Space (`PROCESS.md §5` Build, `§10` Roles, `§11` Dispatch).
 The lead's prompt gives your brief's space-relative path,
 `changes/<id>/tasks/T<n>-brief.md`, and on its own line the checkout paths on
 this node. On the mesh, the task's `## Context` names this file and the
-brief, and its `project:` field loads the space. Machine paths stay in the
-prompt and go in no file.
+brief, and its `project:` field loads the space. Its git grant gives you a
+checkout of your own on `change/<id>`, named in your prompt: commit and push
+there only, and give the branch head you pushed, as a full sha, in your
+report. Machine paths stay in the prompt and go in no file.
 
 ## Reads
 

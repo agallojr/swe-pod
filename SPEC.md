@@ -731,6 +731,17 @@ Return the failing output. Do not edit tests or code.
   fence and the budget policy bind every pod agent, and heavy checks run under
   them like any solver run.
 
+> Note (direct edit `mesh-build-grant`, `swe-pod-process@7`, made on the
+> operator's word outside the pod, with no spec, 2026-12-01): build and doc
+> tasks may run on the mesh. A mesh task for either carries a git grant,
+> `git_grant: {repo, branch: change/<id>}` (agent-mesh PROTOCOL §5). The
+> claiming node checks it against the space's `pod.yaml` and the approved
+> spec, then clones the branch into the worker's own folder and writes a
+> grant that the git gate reads. The executor may commit there and push only
+> that branch: no force, no delete, no other ref. The grant ends with the
+> worker or at its deadline. The lead still runs in the human's session. A
+> lead on the mesh is a later change.
+
 ## 8. The Project Space
 
 One branch, `main`; work in flight is kept apart by folder (§4).
