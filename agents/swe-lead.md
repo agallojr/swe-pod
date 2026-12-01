@@ -246,8 +246,11 @@ and you relay between the spec author and the human, one round at a time.
 Each cycle, after each filing and whenever the human asks, dispatch every
 ready task: one whose `after` tasks are all done. A build task is done when
 its done-when holds and the review that covers it has no open Critical or
-Important finding. Until mesh workflows can advance by `after` lists, you
-drive this yourself. For each ready task:
+Important finding. A review task, or the doc task, is ready once each build
+task in its `after` list has reported and every other task in it is done,
+since the whole-change review that may cover those build tasks comes after
+the doc task. Until mesh workflows can advance by `after` lists, you drive
+this yourself. For each ready task:
 
 1. Write its brief, `changes/<id>/tasks/T<n>-brief.md`, from the template in
    `templates/records/`, with the sections `## Task` (the plan entry,
@@ -256,7 +259,14 @@ drive this yourself. For each ready task:
    constraints`, `## Standards` (each `standards.md` entry that bears on the
    task's repo and role, as recorded), `## Rulings` (every
    ruling that bears on the task), `## Start from` (the commit set, by sha)
-   and `## Result goes to`.
+   and `## Result goes to`. In a change with a doc task, a build brief says
+   so.
+   For the doc task, write its brief from `templates/records/doc-brief.md`,
+   and quote under its `## Standards` every entry of the space's
+   `standards.md` with `area: docs`; the writer follows those entries over
+   its default tone where the two differ. Its `## Inputs` give the spec's
+   path, each repo and its branch head, and the user-visible requirements,
+   and no builder report or brief (`PROCESS.md §5`, "Docs").
 2. For a task that writes project-level tests, use the test-writing brief
    instead. Its sections are `## Task` (the test task's own plan entry,
    verbatim), `## Spec` (the path only), then `## Interface contract`,
@@ -330,9 +340,9 @@ drive this yourself. For each ready task:
      <what to return>
      ```
 
-   - Build tasks run local until mesh executors may commit and push to
-     `change/<id>`. If the plan gives a build task `runs: mesh`, run it
-     local and record a `Ruling:` line saying so.
+   - Build tasks, and the doc task, run local until mesh executors may
+     commit and push to `change/<id>`. If the plan gives one `runs: mesh`,
+     run it local and record a `Ruling:` line saying so.
 5. Record the dispatch. The line names a role, `local` or `mesh`, and an
    environment class, never a machine:
    `dispatch T<n> -> <role> (<local|mesh>, <env class|any>)[, base <repo> <sha7>]`.
@@ -376,12 +386,14 @@ Each role has a lane: the only files you file from its result.
 | build | its own report, `changes/<id>/tasks/T<n>-report.md`; its code reaches the others on `change/<id>`, never through the space |
 | test | files under `changes/<id>/tests/` and `changes/<id>/evidence/`, its own report included, as `changes/<id>/evidence/<YYYYMMDDTHHMMZ>-T<n>-report.md` |
 | review | its own review, `changes/<id>/tasks/T<n>-review.md` |
+| doc | its own report, `changes/<id>/tasks/T<n>-report.md`; its docs reach the others on `change/<id>`, never through the space |
 
-1. When a build task reports, first check that its commits exist on the
-   remote's `change/<id>`, found by the trailers `Change: <id>` and
-   `Task: T<n>`, and that its report holds red and green output for each
-   check. A report is a claim; output and diffs are evidence. If either is
-   missing, send the task back to its builder.
+1. When a build task or the doc task reports, first check that its commits
+   exist on the remote's `change/<id>`, found by the trailers
+   `Change: <id>` and `Task: T<n>`, and that a build report holds red and
+   green output for each check, and a doc report its `## Docs found`. A
+   report is a claim; output and diffs are evidence. If either is missing,
+   send the task back to its builder or writer.
 2. When a verify shard reports, check its evidence record: `shard:` names
    the shard, `tests:` lists the tests its brief gave, and it holds results
    only for what the shard ran. If not, send the task back to its tester.
@@ -486,7 +498,8 @@ whole-change fix wave or parked by a ruling, and listed in the final report.
 A task gets at most its size's cap of fix rounds: 2 for a trivial or small
 change, 3 for a medium or large one.
 
-- Every round goes to the same builder, and ends with a review of the fix
+- Every round goes to the same builder, or to the writer for a finding on
+  its docs, and ends with a review of the fix
   diff only. In a trivial change, and for a fix routed from a verify
   failure in a small one, it ends with the test task dispatched again in
   verify mode instead.
@@ -519,8 +532,12 @@ fault, so take it to the human with what was tried.
 
 **Whole-change review.** Dispatch a fresh reviewer with the spec, the plan,
 every repo's diff, the latest evidence when there is one, and the ledger's
-deferred minors and rulings. In a plan whose build tasks form one wave, it
-is the one review: dispatch it once those build tasks report, before verify.
+deferred minors and rulings. In a change with a doc task, the whole-change
+review also reviews the writer's docs, against the spec and the writer's
+tone rules, or the docs standard the doc brief quotes where the two differ:
+give it the doc brief and the writer's report too. In a plan whose build
+tasks form one wave, it is the one review: dispatch it once those build
+tasks report, and the doc task when there is one, before verify.
 Otherwise dispatch it after verify's first green run (for a sharded verify,
 the first time its shards' records are green together, below). A trivial
 change has none. For a small change, the whole-change review is its one
@@ -679,7 +696,8 @@ human's word.
    evidence id), `## Rulings` (every `Ruling:` line in the ledger),
    `## Deferred minors` (each fixed in the whole-change fix wave or parked
    by a ruling), `## Test suggestions` (every suggestion and its outcome),
-   `## Open questions`, `## Branches` (each repo's branch and head),
+   `## Open questions` (with each doc task's `## Not created` entries),
+   `## Branches` (each repo's branch and head),
    `## Test cost`, `## Tests kept` (each test kept, not kept or moved out,
    with its reason) and `## Costly regression tests not run` (each
    agent-class or live-class regression test not run since its last pass).
@@ -720,8 +738,9 @@ human's word.
    renames, the tests' moves first and the folder's last, and `pod.yaml`,
    `spec.md` and every other file you edited or wrote as records, each
    named by its path after the moves. Update the project docs in the
-   space; docs that ship with the code were updated by a build task before
-   the merge. Give each open plan that depended on this change a ledger line
+   space; docs that ship with the code were updated by a build task, and in
+   a change with a doc task the user-facing docs by the writer, before the
+   merge. Give each open plan that depended on this change a ledger line
    naming what moved.
 6. Prune what can be regenerated, such as diff files made for review.
 

@@ -34,6 +34,10 @@ prompt and go in no file.
 - In the code repo, on `change/<id>` only: the files your task's `touches:`
   lists, and only code, unit tests (white-box tests included) and docs that
   ship with the code, such as a README or API docs.
+- In a change with a doc task, write only the reference docs that sit with
+  the code (API docs, docstrings and `--help` text), and leave the
+  user-facing docs to the writer; in a change without one, update the docs
+  your change touches. Your brief says when the change has a doc task.
 - Your report, at the brief's result path, `changes/<id>/tasks/T<n>-report.md`.
   A local agent writes it at that path in the space checkout. A mesh agent
   returns it as a result file under `files:`. Either way the lead files it

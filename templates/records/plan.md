@@ -71,6 +71,29 @@ or, in a repo with no unit suite, a check in the build task's done-when.
 - done when: <commands and their expected output>, and the review that
   covers it has no Critical or Important finding
 
+<!--
+A medium or large plan has one doc task exactly when a requirement is
+user-visible; a trivial or small plan has none, and its build task's
+done-when covers the docs the change touches. A requirement is user-visible
+when it changes how a user installs, configures or runs the project, or what
+they see when they do. The doc task, `role: doc`, comes after every build
+task, and the whole-change review comes after it. Without one, leave this
+entry out.
+-->
+### T<n> Docs (medium or large, user-visible)
+- role: doc
+- repo: <repo>[, <repo>]
+- after: [<every build task>]
+- runs: local
+- needs: any
+- serves: [<the user-visible requirements>]
+- touches: <the user docs known now: manual, installation, the guide parts
+  of a README; the writer edits those it lists under ## Docs found, and in a
+  large change creates a missing manual>
+- done when: the writer's report lists the docs found, edited, created and
+  not created, its commits are pushed, and the whole-change review has no
+  Critical or Important finding on its docs
+
 ## 6. Test tasks
 <!--
 Every test the plan lists names the risk it covers, and the plan lists no
@@ -183,12 +206,12 @@ review: their own reviews cover it.
 ### T<n> Whole-change review
 - role: review
 - after: [<verify task>], at its first green run; with one wave, [<every
-  build task>], before verify
+  build task>], before verify; and the doc task, when there is one
 - runs: <local|mesh>
 - needs: any
 - done when: a review record over the spec, the plan, every repo's diff, the
   latest evidence when there is one, and the ledger's deferred minors and
-  rulings
+  rulings, and with a doc task the writer's docs
 
 ## 8. Integrate task
 ### T<n> Integrate
@@ -233,6 +256,7 @@ T<n> done-when, Written by T<n>, and needs no test file.
 - [ ] every agent- and live-class run has its wall time, spend and caps, with the totals
 - [ ] a live or heavy test is listed only to reproduce a reported defect and confirm its fix, or with the reason no cheaper check can show the behavior
 - [ ] the reviews follow section 7 for the change's size
+- [ ] a medium or large plan has a doc task exactly when a requirement is user-visible, and a trivial or small plan has none
 - [ ] a small or trivial plan has the sections the terse or stub plan keeps, and no other
 
 ## Questions for the spec

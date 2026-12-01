@@ -25,11 +25,11 @@ Each role can be assigned to an agent (whose role responsibilities are defined i
   `spec.md`. Writes no code or tests. It can be your own session, a sub-agent, or an agent on the mesh - for the latter two, the Lead relays its questions to you and your answers back, and records your approval. A useful practice is to have a normal chat with Claude, storing thoughts in the Project Space, then when ready, invoke the SWE Pod to codify the context as spec. 
 - **Plan** - turns the approved spec into `plan.md` stored in the Project Space: tasks, waves and a risk table. For a large change it is a fresh agent that never saw the spec
   conversation. Large projects can have parallelized plans with sets of builders and testers. 
-- **Build** - writes code, unit tests and shipped docs. May suggest open-box tests up the chain for the project Lead to assign for Test. 
+- **Build** - writes code, unit tests and shipped docs; in a change with a doc task, only the reference docs that sit with the code (API docs, docstrings and `--help` text). May suggest open-box tests up the chain for the project Lead to assign for Test. 
 - **Test** - writes project-level closed-box tests blind from the spec, without seeing
   the build, then runs verify and writes the evidence.
 - **Review** - overarching oversight - reviews a task, fix round or whole change from its records and diffs, and changes nothing.
-- **TechWriter** - maintains the user documentation from the spec.
+- **Doc** - the tech writer (`agents/swe-doc.md`). In a medium or large change that alters what a user sees, brings the user manual, installation instructions and the guide parts of the README in line with the spec, tersely. Writes no code, tests or spec.
 - **Librarian** - the the Project Space's only writer. Checks each record and commits it, prevents document churn. 
 
 
@@ -42,8 +42,8 @@ git clone https://github.com/agallojr/swe-pod
 ./swe-pod/install.sh
 ```
 
-The installer symlinks the six agent role definitions (spec, plan, lead, build,
-test, review) and the `swe-pod` skill into
+The installer symlinks the seven agent role definitions (spec, plan, lead, build,
+test, review, doc) and the `swe-pod` skill into
 your global Claude config - `~/.claude/`, or `$CLAUDE_CONFIG_DIR` - so every
 session sees the same agents and skills, and a `git pull` of swe-pod reaches
 Claude via these symlinks. 

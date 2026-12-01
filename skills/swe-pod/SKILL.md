@@ -118,7 +118,11 @@ from a to b, letter suffixes included; text after the closing bracket is a
 comment.
 
 A **review task** is a task whose role is review. A **build task** is one
-whose role is build. A review task reviews the build tasks given by the
+whose role is build. A **doc task** is one whose role is doc, the tech
+writer's (swe-pod `agents/swe-doc.md`): a medium or large plan has one
+exactly when a requirement is user-visible, after every build task and
+before the whole-change review. A doc task is ready once its build tasks
+have reported, and done once it has reported. A review task reviews the build tasks given by the
 first of these it has:
 
 1. its Reviews cell, in a review table: the task id the cell begins with;
@@ -417,8 +421,9 @@ commands.
 2. Read the change's state and its tasks (section 1). The ready tasks are
    those in state ready (`status-format.md`, "Task states"): not held,
    with no dispatch line yet, and whose `after` tasks are all done, or, for
-   a review task that reviews build tasks (1.3), whose build tasks have all
-   reported and every other task in its `after` list is done. The first of
+   a review task that reviews build tasks or a doc task (1.3), whose build
+   tasks have all reported and every other task in its `after` list is
+   done. The first of
    them, in task order, is the next task. With none ready, a verify shard
    that is done and whose latest record is out of date (1.7) is next: it
    runs again at the current commit set, as 1.7 says.

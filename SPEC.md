@@ -73,7 +73,7 @@
 | **Task** | One plan entry, done by one agent in one role, with a brief, a result and a done-when. |
 | **Commit set** | One commit per affected code repo plus the Project Space commit. What verify runs against. |
 | **Code branch** | `change/<id>` in a code repo: one per spec in each code repo the spec names, shared by every agent of that change. The Project Space has no branches. |
-| **Pod role** | spec, plan, lead, build, test, review (§6). On the mesh, the role `swe.<role>`. |
+| **Pod role** | spec, plan, lead, build, test, review (§6), and doc since `swe-pod-process@6` (change `add-tech-writer-role`). On the mesh, the role `swe.<role>`. |
 | **Lead** | The pod role that dispatches tasks, keeps the ledger, makes rulings and writes the change's records. |
 | **Librarian** | A memory space's only writer, which checks each record's header profile, references and id before filing it. On a mesh, a role one node holds; without a mesh, the session runs it from the Agent Mesh product. One librarian may manage several spaces. |
 | **Quality check** | A requirement in a spec's Quality section naming a tool, how it is run, and what passing means. |
@@ -619,6 +619,27 @@ also" is two changes. (OS)
 | **build** | code, unit tests (white-box included), shipped docs, on `change/<id>`; test suggestions in its report | writes project-level tests or the spec; reviews its own work; creates a branch |
 | **test** | project-level tests, evidence | writes code or the spec; reads implementation bodies, diffs or builder reports while writing tests |
 | **review** | review records | changes what it reviews; trusts a report over the diff |
+
+> Note (change `add-tech-writer-role`, `swe-pod-process@6`): a seventh agent
+> role, **doc**, the tech writer (`agents/swe-doc.md`, mesh role
+> `swe.doc`), writes a change's user-facing docs (a user manual,
+> installation instructions, the guide parts of a README) on
+> `change/<id>`, and never code, tests or the spec. A medium or large plan
+> has one doc task exactly when a requirement is user-visible; a trivial or
+> small plan has none. The doc task comes after every build task, and the
+> whole-change review comes after it and reviews the writer's docs. The
+> writer reads the approved spec, the existing user docs and the code at
+> the branch head, never the builders' reports or briefs. It finds the
+> docs first. With no user manual, it reports the absence and creates none
+> in a medium change; in a large change, it creates one, with an
+> installation section and one section per user-visible requirement. It
+> writes to the tone rules of its role definition, and a space docs
+> standard (an entry of `standards.md` with `area: docs`), which the doc
+> brief quotes, wins where it differs. In a change with a doc task, the
+> builder writes only the reference docs that sit with the code (API docs,
+> docstrings and `--help` text), and leaves the user-facing docs to the
+> writer; in a change without one, it updates the docs its change touches
+> (add-tech-writer-role/R1 to R10).
 
 **Independence.** At every size of the gauge, the spec author, the builder,
 the test agent and the reviewer are four different fresh agents; for a large
@@ -1181,6 +1202,10 @@ check.
 | D4 | A `swe-pod` skill (`SKILL.md`), invoked in a space: reads the records, says where each change stands, does the next thing, regenerates `STATUS.md`, and walks the traceability chain (requirement, task, commit, test, evidence) to report breaks. | R18, R20 |
 | D5 | The guidance and mesh changes in §14, M5 included. | R7, R13, R17 |
 
+> Note (change `add-tech-writer-role`, `swe-pod-process@6`): D2 holds
+> seven role briefs, `swe-doc.md` among them, and D3 adds the doc brief
+> template, `doc-brief.md` (add-tech-writer-role/R1, R5).
+
 Verify for this spec runs its scenarios against the pilot's records (§16) and
 by reading D1 to D4. Where a scenario needs an agent's behavior, the test
 agent runs it as a fresh agent briefed only with the deliverables.
@@ -1204,6 +1229,10 @@ agent runs it as a fresh agent briefed only with the deliverables.
 
 - M1. Roles `swe.spec`, `swe.plan`, `swe.lead`, `swe.build`, `swe.test`,
   `swe.review`. Registration only; no protocol change.
+
+  > Note (change `add-tech-writer-role`, `swe-pod-process@6`): and
+  > `swe.doc`, the tech writer, beside `swe.review`. Registration only
+  > (add-tech-writer-role/R10).
 - M2. Mounting and loading a Project Space: the operator mounts it by hand as
   a submodule under `spaces/`; nodes clone it on first need; a session loads
   it with "load <project>", or a task loads it through its `project` field.

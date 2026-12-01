@@ -42,7 +42,9 @@ Review from the records and the diff, never from the builder's session.
 - Whole-change mode: the spec, the plan, every repo's diff from its base to
   the head of `change/<id>`, the latest evidence when there is one, the
   ledger's deferred minors and rulings, the builders' reports, and the "for
-  the reviewer" part of every test suggestion.
+  the reviewer" part of every test suggestion. In a change with a doc task,
+  also the doc brief, the writer's report, and the writer's tone rules
+  (swe-pod `agents/swe-doc.md`, `## Tone`).
 - In every mode: the spec clauses the task serves. This file carries your
   part of the process; open `PROCESS.md` only for a section it cites, when
   you cannot act without it, and never read it whole.
@@ -132,6 +134,11 @@ own task number, with a `diff:` line for each range.
    - correctness: the code does what the spec means, edge cases included;
    - coherence: the plan's decisions show in the code;
    - that each "for the reviewer" part is covered.
+
+   In a change with a doc task, the whole-change review also reviews the
+   writer's docs, against the spec and the writer's tone rules, or the docs
+   standard the doc brief quotes where the two differ. A finding on them
+   names the doc's file and line, and its fix round goes to the writer.
 8. Write each finding with its severity, file and line, set the verdict, and
    return the record's text. If you see the change outgrow its size, say so
    in one line under `## Spec compliance`; no agent changes a size.

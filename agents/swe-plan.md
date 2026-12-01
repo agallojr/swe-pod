@@ -98,6 +98,18 @@ builder check.
       entry has `- risk: <at risk|small>: <reason>`. A task a planning
       instruction governs follows it in its `runs`, `needs` and `after`,
       and in how the tasks are split and run together.
+
+      A medium or large plan has one doc task exactly when a requirement
+      is user-visible; a trivial or small plan has none, and its build
+      task's done-when covers the docs the change touches. A requirement is
+      user-visible when it changes how a user installs, configures or runs
+      the project, or what they see when they do. The doc task,
+      `role: doc`, comes after every build task, and the whole-change
+      review comes after it. Its `serves:` names the user-visible
+      requirements, its `touches:` the user docs, and it runs `local`, like
+      a build task. It is done when the writer's report is in
+      (swe-pod `agents/swe-doc.md`) and the whole-change review has no open
+      Critical or Important finding on its docs.
    6. Test tasks: first, except in a trivial change, the risk table, and
       for a medium or large change the expensive-runs table (step 3). A
       small or trivial change then has one test task (`PROCESS.md §6`, "One
@@ -130,7 +142,8 @@ builder check.
       covers every build task, those marked at risk included; its `after:`
       list names them, and it comes before verify. In a large change, a
       wave whose build tasks are all marked at risk has no wave review:
-      their own reviews cover it.
+      their own reviews cover it. In a plan with a doc task, the
+      whole-change review's `after:` list names it too.
    8. Integrate task: role lead, after verify and the whole-change review,
       listing the docs and open plans the change touches.
    9. Test map: one row per scenario, in the template's columns: Scenario,
@@ -248,6 +261,8 @@ builder check.
    caps, with the totals; a live or heavy test is listed only to reproduce a
    reported defect and confirm its fix, or with the reason no cheaper check
    can show the behavior; the reviews follow step 2.7 for the change's size;
+   a medium or large plan has a doc task exactly when a requirement is
+   user-visible, and a trivial or small plan has none;
    every planning instruction of the spec is in section 3, verbatim and by
    id, and every task it governs follows it; a terse or stub plan has the
    sections step 2 keeps and no other. An
