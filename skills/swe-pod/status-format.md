@@ -175,7 +175,8 @@ Decide each task's state by the first of these that holds. The ledger terms
      build tasks needs its own review closed as well.
    - A review task that reviews no build task, such as the whole-change
      review after verify: its own review is closed.
-   - A doc task: it has reported.
+   - A doc task is done once it has reported; its docs close with the
+     whole-change review.
    - A test or lead task: it has reported.
 2. **blocked.** Its newest status line, later than its newest dispatch
    line, is BLOCKED or NEEDS_CONTEXT; or a not-dispatched line names it

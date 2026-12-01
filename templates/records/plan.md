@@ -91,8 +91,8 @@ entry out.
   of a README; the writer edits those it lists under ## Docs found, and in a
   large change creates a missing manual>
 - done when: the writer's report lists the docs found, edited, created and
-  not created, its commits are pushed, and the whole-change review has no
-  Critical or Important finding on its docs
+  not created, and its commits are pushed. A doc task is done once it has
+  reported; its docs close with the whole-change review.
 
 ## 6. Test tasks
 <!--

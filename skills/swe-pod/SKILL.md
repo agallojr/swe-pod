@@ -122,7 +122,8 @@ whose role is build. A **doc task** is one whose role is doc, the tech
 writer's (swe-pod `agents/swe-doc.md`): a medium or large plan has one
 exactly when a requirement is user-visible, after every build task and
 before the whole-change review. A doc task is ready once its build tasks
-have reported, and done once it has reported. A review task reviews the build tasks given by the
+have reported. A doc task is done once it has reported; its docs close with
+the whole-change review. A review task reviews the build tasks given by the
 first of these it has:
 
 1. its Reviews cell, in a review table: the task id the cell begins with;

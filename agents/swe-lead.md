@@ -246,11 +246,11 @@ and you relay between the spec author and the human, one round at a time.
 Each cycle, after each filing and whenever the human asks, dispatch every
 ready task: one whose `after` tasks are all done. A build task is done when
 its done-when holds and the review that covers it has no open Critical or
-Important finding. A review task, or the doc task, is ready once each build
-task in its `after` list has reported and every other task in it is done,
-since the whole-change review that may cover those build tasks comes after
-the doc task. Until mesh workflows can advance by `after` lists, you drive
-this yourself. For each ready task:
+Important finding. In a review task or the doc task, `after: [T<k>]` means
+T<k> has reported and its commit exists; a build task T<k> is done only
+when the review that covers it closes. A doc task is done once it has
+reported; its docs close with the whole-change review. Until mesh workflows
+can advance by `after` lists, you drive this yourself. For each ready task:
 
 1. Write its brief, `changes/<id>/tasks/T<n>-brief.md`, from the template in
    `templates/records/`, with the sections `## Task` (the plan entry,

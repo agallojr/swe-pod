@@ -424,9 +424,8 @@ code it describes has written the code instead.
    project, or what they see when they do. The doc task, `role: doc`, comes
    after every build task, and the whole-change review comes after it. Its
    `serves:` names the user-visible requirements, its `touches:` the user
-   docs, and it runs `local`, like a build task (§11). It is done when the
-   writer's report is in (§5, "Docs") and the whole-change review has no
-   open Critical or Important finding on its docs.
+   docs, and it runs `local`, like a build task (§11). A doc task is done
+   once it has reported; its docs close with the whole-change review.
 6. **Test tasks:** first, except in a trivial change, the risk table, and
    for a medium or large change the expensive runs ("Risk and the tests it
    calls for", below). A small or trivial change then has one test task

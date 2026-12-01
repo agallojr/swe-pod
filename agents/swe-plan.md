@@ -107,9 +107,8 @@ builder check.
       `role: doc`, comes after every build task, and the whole-change
       review comes after it. Its `serves:` names the user-visible
       requirements, its `touches:` the user docs, and it runs `local`, like
-      a build task. It is done when the writer's report is in
-      (swe-pod `agents/swe-doc.md`) and the whole-change review has no open
-      Critical or Important finding on its docs.
+      a build task. A doc task is done once it has reported; its docs
+      close with the whole-change review.
    6. Test tasks: first, except in a trivial change, the risk table, and
       for a medium or large change the expensive-runs table (step 3). A
       small or trivial change then has one test task (`PROCESS.md §6`, "One
