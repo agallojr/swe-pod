@@ -1,6 +1,6 @@
 ---
 name: swe-pod
-description: Read a SWE Pod Project Space's records to say where each pod change stands, regenerate STATUS.md, act on the human's go for a pod change as the lead, or walk the traceability chain. Invoke only for a pod the operator explicitly asked for (PROCESS.md §2a), when they ask where its changes stand, say go to a pod change, ask for STATUS.md or a traceability check. Never start a pod or act on a bare "go" in ordinary conversation.
+description: Read a SWE Pod Project Space's records to say where each pod change stands, regenerate STATUS.md, act on the human's go for a pod change as the lead, walk the traceability chain, or set up a new Project Space. Invoke only for a pod the operator explicitly asked for (PROCESS.md §2a), when they ask where its changes stand, say go to a pod change, ask for STATUS.md or a traceability check, or when they ask to set up a Project Space (or ask for a pod where none exists). Never start a pod or act on a bare "go" in ordinary conversation.
 allowed-tools: Read, Grep, Glob, Bash, Write
 ---
 
@@ -8,7 +8,7 @@ allowed-tools: Read, Grep, Glob, Bash, Write
 
 A Project Space holds a project's specs, plans, ledgers, evidence and
 project-level tests (`PROCESS.md §12`). This skill reads those records and
-the code repos `pod.yaml` names, then does one of four things:
+the code repos `pod.yaml` names, then does one of these things:
 
 | The human | Section |
 |---|---|
@@ -16,8 +16,10 @@ the code repos `pod.yaml` names, then does one of four things:
 | asks for `STATUS.md` to be regenerated | 3 Regenerate STATUS.md |
 | says "go", or asks for the next thing to be done | 4 Go |
 | asks for a traceability check | 5 Trace |
+| asks to set up a Project Space, or for a pod where none exists | 6 Set up a space |
 
-Run it from the space checkout. Paths are relative to the space root unless
+Run it from the space checkout, except section 6, which runs anywhere and
+makes the space. Paths are relative to the space root unless
 they say otherwise. The process is the space's `PROCESS.md`, at the version
 `pod.yaml` pins; the record forms are swe-pod's `templates/records/`.
 
@@ -78,6 +80,10 @@ Read each change's state from its records, never from memory
 | planned | `plan.md` exists, and its `## Self-review` section is filled in: not empty, and no unchecked `- [ ]` item left |
 | approved | `spec.md` has `approved:` |
 
+A change folder with `intent.md` and no `spec.md` yet is proposed: its spec
+is being relayed (`PROCESS.md §3`). A `spec round` ledger line is not a
+dispatch line.
+
 The spec's header is its list of `- <key>: <value>` lines before its first
 level-2 heading. Its `owner:`, `repos:`, `approved:`, `integrated:` and
 `abandoned:` lines are read there only, never from an example further
@@ -89,7 +95,9 @@ level-2 heading, with any number before the name ignored, so
 `## 12. Requirements` is the Requirements section. The spec's requirements
 are its `### R<n>` headings and its scenarios its `#### R<n>.S<m>` headings
 in that section. Its quality checks are the `### Q<n>` headings in its
-Quality section; with no such section it declares none.
+Quality section; with no such section it declares none. Its planning
+instructions are the `- P<n>:` lines in its Planning instructions section;
+with no such section it gives none.
 
 ### 1.3 Plan tasks
 
@@ -392,8 +400,9 @@ it.
 "Go" and "do the next thing" mean acting as the change's lead: follow the
 `swe-lead` definition (swe-pod `agents/swe-lead.md`) for that change. Its Go
 step applies as written: at the go it makes and pushes each `change/<id>`
-itself when the pod commit scope allows it, and otherwise gives the human
-the commands.
+itself when the space's access grant and this node's access check allow
+it (`PROCESS.md §12`, "Access"), and otherwise gives the human the
+commands.
 
 1. Read the spec's header. With no `approved:` line, dispatch nothing and
    say exactly, with the id filled in:
@@ -461,6 +470,9 @@ files nothing and prints its result.
    commit set (1.5). For a sharded verify, each shard's latest record
    needs to be at the current commit set (1.7), and each that is not is a
    break, by its id.
+6. **Instruction to plan.** Once the change has a plan, each planning
+   instruction, `- P<n>:` in the spec, needs the same line, verbatim, in
+   the plan's Global constraints section.
 
 Print, for each change, this first line and then one line per break, in
 the order of the steps above, by id within a step (`R2` before `R10`, test
@@ -473,16 +485,77 @@ BREAK scenario-without-test <Rn.Sm>
 BREAK task-without-commit T<n>
 BREAK test-without-evidence <test name>
 BREAK evidence-stale <ev id>
+BREAK instruction-not-in-plan <Pn>
 ```
 
 `<n>` is the number of BREAK lines that follow, `0` when there are none.
 `<test name>` is the file name without `.md`.
 
+## 6. Set up a space
+
+"Set up a project space for X", "make a space for the qutil and fvm repos",
+or a request for a pod ("start a pod: …") where no Project Space exists: in
+that last case, set the space up first, then carry on with the pod. The
+work is done by swe-pod's `new-space.sh`; this section turns the human's
+words into its options. A Project Space exists when the session is in a
+checkout whose `space.yaml` says `kind: project`, or one is loaded.
+
+1. **Work out the options.** From what the human said and the machine:
+
+   | Option | From |
+   |---|---|
+   | `--name` | the project's name in their words, lowercased, hyphens for spaces |
+   | `--title` | one line drafted from their description |
+   | `--repo` | each code repo they name, as a local clone path. A repo named but not found locally: ask where its clone is |
+   | `--depends` | with two or more repos, the merge order: a repo that imports or builds on another merges after it. Read the repos' dependency files when unsure; ask if still unclear |
+   | the rest | the script's defaults: owner the `gh` login, visibility `shared`, a private GitHub repo `<login>/<name>-space`, the checkout beside the first code repo, or in the bus on a mesh |
+
+   Ask only for what you cannot work out, one question at a time. Take any
+   option the human names ("keep it local" is `--local`, "make it
+   private" is `--visibility private`).
+2. **Show the plan.** Run `<swe-pod>/new-space.sh <options> --dry-run`
+   and show its output as it is. `<swe-pod>` is two folders above this
+   skill's real path: the target of the `skills/swe-pod` link in the
+   Claude config, without its `/skills/swe-pod`. Below it, say in one line
+   what a yes does: the GitHub repo it creates (if any), the seed commit
+   and push, the bus mount commit and push on a mesh, and the git-gate
+   allowlist lines. Say too that a yes grants the pod its access: it
+   creates and pushes `change/<id>` branches in the repos named and commits
+   its records to the space (`PROCESS.md §12`, "Access"). Then ask for a
+   yes. Change and rerun the dry run for any correction.
+3. **On a yes, run it** without `--dry-run`: the yes is the human's request
+   for exactly what the plan shows. If their guidance still forbids a step,
+   run nothing that commits or pushes, and give them the full command to
+   run themselves. If it fails, report the failing step and its message; a
+   rerun resumes where it stopped.
+4. **Record and check the access.** File the grant,
+   `decisions/<UTC>-pod-access.md` from swe-pod
+   `templates/records/grant.md`, with the human's yes as its words and the
+   repos named. Then run
+   `<swe-pod>/access.sh --space <checkout> --write-space --write-code`, with
+   each code clone as `--repo`, and read your own loaded guidance for any
+   rule that still forbids what the grant allows, as the `swe-lead`
+   definition's "Access" says.
+5. **Survey the standards.** In the new checkout, look for the project's
+   coding, test and other standards and write `standards.md`, as the
+   `swe-lead` definition's "Standards" says (`PROCESS.md §12`): found ones
+   by reference or verbatim, a default such as PEP 8 offered where none is
+   found, and filed through the librarian.
+6. **Report** the full path of the checkout and its remote; the access
+   check, READY or each MISSING line with its fix; and the standards in one
+   line each, or that none were found. When a pod was asked for, continue
+   in that checkout: the spec author starts there (`PROCESS.md §3`).
+
+The seed commit holds templates, not records, so the script makes it, not
+the librarian. Every later commit to the space goes through the librarian.
+
 ## What it writes
 
-In its own steps this skill writes one record, `STATUS.md`, and only
-through the space's librarian, and it writes nothing in a code repo. When
-it acts as the lead (section 4), the `swe-lead` definition says what the
-lead writes, each `change/<id>` it makes at the go included. It writes
-nothing outside the shareable profile: no hostname, agent id, mesh task id,
-home path or credential name.
+In its own steps this skill writes three records, `STATUS.md` and, at setup,
+the access grant and `standards.md`, and only through the space's librarian,
+and it writes nothing in a code repo. Setting up a space (section 6) writes
+the new space's seed commit, its remote and, on a mesh, the bus mount, all
+through `new-space.sh`. When it acts as the lead (section 4), the `swe-lead`
+definition says what the lead writes, each `change/<id>` it makes at the go
+included. It writes nothing outside the shareable profile: no hostname,
+agent id, mesh task id, home path or credential name.

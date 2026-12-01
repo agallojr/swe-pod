@@ -116,8 +116,10 @@ own task number, with a `diff:` line for each range.
    by reading the deliverable; no grep stands in for that.
 4. Where the report shows red and green output, re-run the cheap checks that
    change no file, and compare.
-5. Check quality, and that the builder's unit tests cover each "for the
-   reviewer" part. For each scenario of a
+5. Check quality against the brief's `## Standards`, citing the entry
+   (`S<n>`) in each finding of a departure; with none recorded, against the
+   repo's own patterns. Check that the builder's unit tests cover each "for
+   the reviewer" part. For each scenario of a
    requirement not at risk, the review checks that its builder's test
    exercises it, and records an Important finding where one does not. A
    builder's test is a unit test or, in a repo with no unit suite, a check

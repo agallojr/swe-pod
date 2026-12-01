@@ -87,14 +87,17 @@ builder check.
    2. Interface contract: the public surface the project-level tests drive,
       such as signatures with types, CLI flags, file formats, output fields
       and exact names. Builders build to it and testers test to it.
-   3. Global constraints, copied verbatim from the spec: units, tolerances,
-      version floors, naming rules.
+   3. Global constraints, copied verbatim from the spec: its planning
+      instructions, each with its id, then units, tolerances, version
+      floors, naming rules.
    4. File map: per repo, the files to create or change, one responsibility
       each, following the repo's patterns.
    5. Tasks, each with `role`, `repo`, `after`, `runs` (local or mesh),
       `needs` (an environment class, or any), `serves`, `touches`,
       `consumes`, `produces`, `steps` and `done when`. Each build task
-      entry has `- risk: <at risk|small>: <reason>`.
+      entry has `- risk: <at risk|small>: <reason>`. A task a planning
+      instruction governs follows it in its `runs`, `needs` and `after`,
+      and in how the tasks are split and run together.
    6. Test tasks: first, except in a trivial change, the risk table, and
       for a medium or large change the expensive-runs table (step 3). A
       small or trivial change then has one test task (`PROCESS.md §6`, "One
@@ -147,14 +150,17 @@ builder check.
    tasks, the risk table and the one test task, with no expensive-runs
    table; 7 Review tasks, the whole-change review; 8 Integrate task; 9 Test
    map, a row for every scenario; and Self-review, filled in with no
-   unchecked item. It leaves out 3 Global constraints, 4 File map, 10
-   Dependency summary and Questions for the spec.
+   unchecked item. It leaves out 4 File map, 10 Dependency summary and
+   Questions for the spec, and 3 Global constraints unless the spec has
+   planning instructions, which section 3 then holds alone.
 
    A trivial change's plan is a stub (`PROCESS.md §4`, "The stub plan"). It
    keeps 1 Goal and approach, in one sentence; 5 Tasks, its one build task,
    whose done-when checks every scenario; 6 Test tasks, the one test task,
    verify only; 8 Integrate task; 9 Test map, a row for every scenario; and
-   Self-review. It has no risk table, no review task and no other section.
+   Self-review, and 3 Global constraints, holding the planning
+   instructions alone, when the spec has any. It has no risk table, no
+   review task and no other section.
 3. Plan the tests for risk (`PROCESS.md §4`, "Risk and the tests it calls
    for"). Every test the plan lists names the risk it covers, and the plan
    lists no test without one.
@@ -242,7 +248,9 @@ builder check.
    caps, with the totals; a live or heavy test is listed only to reproduce a
    reported defect and confirm its fix, or with the reason no cheaper check
    can show the behavior; the reviews follow step 2.7 for the change's size;
-   a terse or stub plan has the sections step 2 keeps and no other. An
+   every planning instruction of the spec is in section 3, verbatim and by
+   id, and every task it governs follows it; a terse or stub plan has the
+   sections step 2 keeps and no other. An
    item that does not apply is checked and says why, such as
    `: there is none`. The self-review fails on any planned test that names
    no risk.

@@ -263,6 +263,54 @@ author records `approved:` with your handle and the UTC time. An edit to
 `Requirements` after approval reopens approval for that edit only, and work
 that does not depend on it carries on.
 
+> Note (direct edit `add-planning-instructions`, `swe-pod-process@5`, made on
+> the operator's word outside the pod, with no spec): a spec may carry a
+> Planning instructions section, after Quality: how the human wants the work
+> run, one `- P<n>:` line each, such as "run the tests on <environment
+> class>" or "run verify on the mesh". Approving the spec approves them, the
+> plan copies them into its Global constraints (kept in terse and stub plans
+> when there are any) and follows them in each task's `runs`, `needs` and
+> `after`, briefs quote them, and the lead dispatches by them, recording a
+> ruling where a plan entry departs from one or the human amends one. An
+> instruction the process cannot honor, such as remote build, goes under Open
+> calls. The trace reports one missing from the plan.
+
+> Note (direct edit `relay-the-spec`, `swe-pod-process@5`, made on the
+> operator's word outside the pod, with no spec): the spec author may be the
+> human's session, as before and by default, or a local subagent or a mesh
+> agent on the human's word. Then the session is the lead from the start and
+> relays: it keeps the conversation in `changes/<id>/intent.md`, starts one
+> spec round at a time, gives the human each round's one message verbatim,
+> and records the human's approval in the spec's `approved:` line itself, the
+> one spec line the lead writes. A spec author still never records approval
+> on a relayed word (R8, T4.TS2).
+
+> Note (direct edit `survey-standards`, `swe-pod-process@5`, made on the
+> operator's word outside the pod, with no spec): a Project Space keeps the
+> project's coding, test and other standards in `standards.md`. The lead
+> expects some and looks, when the space is set up or at the first pod in a
+> space never surveyed: in its own session's guidance and in each code
+> repo's instruction, contributor and tool-configuration files. It records
+> each by reference, or verbatim when it lives only in the operator's
+> guidance; where none is found it says so and offers the language's
+> prevailing standard, such as PEP 8, as an unconfirmed default. Briefs quote
+> the entries that apply, builders and test agents meet them, and the
+> reviewer checks against them. Only a spec's Quality check enforces one.
+
+> Note (direct edit `pod-access`, `swe-pod-process@5`, made on the
+> operator's word outside the pod, with no spec): the pod gets its write
+> access instead of relying on rules in the operator's overlay. G1 and G2
+> (section 14, below) are now the grant of `PROCESS.md` §12, "Access": the
+> human grants it once, at space setup or the first pod, as
+> `decisions/<UTC>-pod-access.md`. swe-pod's `access.sh` then checks, on
+> each node, read and write access to the space and code remotes, the git
+> gate's allowlist (adding lines on the human's yes) and any permission
+> rule that would stop the pod's commits; it reports each gap with its fix.
+> The lead's node checks code writes, the space's librarian node space
+> writes, and a node that only tests or reviews checks read access when it
+> loads the space, its poller blocking a task that fails. Until a node
+> passes, the lead gives the human the git commands, as before.
+
 ### 5.2 Plan
 
 The plan covers **all downstream work** of the change: build tasks, test

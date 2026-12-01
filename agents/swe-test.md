@@ -164,7 +164,8 @@ Writing mode:
    is slow or external. Where a scenario needs an agent's behavior, use the
    Agent tool to run a fresh agent briefed only with what the test names.
 6. Give every number its unit and tolerance, and any convention it depends
-   on: norm, normalization, reference solution.
+   on: norm, normalization, reference solution. Meet the brief's
+   `## Standards` for tests.
 7. Each test declares its cost class, its `expected_s:` (its expected run
    time in s) and its `deliverables: [<repo>:<path>[ as <name>], ...]`
    (what it reads). Over 60 s, mark it heavy.

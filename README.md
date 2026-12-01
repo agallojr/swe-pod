@@ -1,192 +1,131 @@
 # swe-pod
 
-The SWE Pod is a spec-first software engineering process run by a pod of
-Claude Code agents. You approve a spec. Fresh agents then plan, build, review
-and test it, and you merge on your word. Every record lands in a Project
-Space, a git repo kept apart from the code.
+The SWE Pod is a ***spec-first*** software engineering process run by a pod of
+Claude Code ***agents***. You approve a spec. Fresh agents then plan, build, review
+and test it, and merge on your word. Every process artifact (spec, plan, etc.) lands in a ***Project Space***, a git repo kept apart from the code.
 
-It is Markdown only. There is a process (`PROCESS.md`), six role definitions
-(`agents/`), one skill (`skills/swe-pod/`) and templates. Nothing is compiled.
+The SWE Pod can sit on top of an ***Agent Mesh*** - distributed agents using a git repo as a message bus. This is useful for deploying agents (e.g. test agents) to specific hardware resources. You do not need the agent mesh to run SWE Pod but then all agents  run locally, still using the Project Space for note keeping.
 
-Version: `swe-pod-process@4`. Design doc: `SPEC.md`.
+The SWE Pod process is ***tunable*** - spike, trivial, small, medium, large - this sets the heft of the process. Small projects get terse specs and less exhaustive test plans, while large projects get the works. Spikes wing it. Within a spec, individual requirements can also be tagged with a risk level, which also aids in auto-tuning the process. The human user can inject themselves into the process at normal milestones (e.g. spec review), or not.
 
-## Do you need Agent Mesh?
+The SWE Pod is written in and understands ***natural language*** - there is no command set to learn - you treat the Pod like a team. Project Spaces make it possible for teams of humans to direct collaborating SWE Pods.
 
-You need its code for one skill. You do not need a running mesh.
+SWE Pod is similar to but not quite the same as other process-oriented approaches to agent-assisted software engineering. It was written for self, offered it as-is, and fully expect it to be superseded by something else and better, and soon.
 
-| | Single seat | On a mesh |
-|---|---|---|
-| From agent-mesh | the `space-librarian` skill | a full node install |
-| Bus, nodes, poller | none | yes |
-| Who runs the tasks | your session and its local subagents | local, or remote nodes for test and review |
-| Project Space | a plain git repo with one branch, `main`, on any remote | the same repo, mounted under `<bus>/spaces/` |
-| Who commits records | your session, through `space-librarian` | the space's mesh librarian, through the same skill |
 
-`space-librarian` is the space's only writer. Before it commits a record, it
-checks three things. The record holds no real hostnames, home paths or
-credential names. Every citation in it resolves. Its id is new. Then it
-commits that record alone and pushes it to `main`. With no bus, it takes the
-values it checks for from the local machine. The skill lives in agent-mesh
-because the mesh's core and lore spaces use it too, so there is one copy.
-You need agent-mesh `main` at or after `3cf692a`, which added the
-integrate mode.
+## Pod Agent Roles
 
-## Install (once per user)
+Each role can be assigned to an agent (whose role responsibilities are defined in `agents/swe-<role>.md`). While a small project might shrink the pod by assigning spec writing and project planning to the same agent, the spec author, builder, and tester are never the same agent. Not all roles need coverage in small efforts. 
 
-Link, don't copy, so a `git pull` reaches every session. Install only into
-your global Claude config (`~/.claude/`, or `$CLAUDE_CONFIG_DIR` if you set
-it). Never install into a project's `.claude/`, a code repo or a Project
-Space.
+- **Human** - you. Approves the spec, says go, and says when to merge.
+- **Lead** - your own session after you ask the pod to go. Creates
+  branches, writes briefs, dispatches the other roles, keeps the ledger, makes
+  rulings, and merges on your word. Writes no code, tests or spec.
+- **Spec** - this agent draws out your intent one question at a time and writes
+  `spec.md`. Writes no code or tests. It can be your own session, a sub-agent, or an agent on the mesh - for the latter two, the Lead relays its questions to you and your answers back, and records your approval. A useful practice is to have a normal chat with Claude, storing thoughts in the Project Space, then when ready, invoke the SWE Pod to codify the context as spec. 
+- **Plan** - turns the approved spec into `plan.md` stored in the Project Space: tasks, waves and a risk table. For a large change it is a fresh agent that never saw the spec
+  conversation. Large projects can have parallelized plans with sets of builders and testers. 
+- **Build** - writes code, unit tests and shipped docs. May suggest open-box tests up the chain for the project Lead to assign for Test. 
+- **Test** - writes project-level closed-box tests blind from the spec, without seeing
+  the build, then runs verify and writes the evidence.
+- **Review** - overarching oversight - reviews a task, fix round or whole change from its records and diffs, and changes nothing.
+- **TechWriter** - maintains the user documentation from the spec.
+- **Librarian** - the the Project Space's only writer. Checks each record and commits it, prevents document churn. 
 
-```sh
-git clone https://github.com/agallojr/swe-pod <swe-pod>
-git clone https://github.com/agallojr/agent-mesh <agent-mesh>
-mkdir -p ~/.claude/agents ~/.claude/skills
-ln -sf  <swe-pod>/agents/swe-*.md               ~/.claude/agents/
-ln -sfn <swe-pod>/skills/swe-pod                ~/.claude/skills/swe-pod
-ln -sfn <agent-mesh>/skills/space-librarian     ~/.claude/skills/space-librarian
-```
 
-`<swe-pod>` and `<agent-mesh>` are absolute paths. To check, run the command
-below. A new session's `/agents` should then list six `swe-*` agents.
+## Installation
+
+Clone swe-pod and run its installer:
 
 ```sh
-ls -l ~/.claude/agents/swe-*.md ~/.claude/skills/{swe-pod,space-librarian}
+git clone https://github.com/agallojr/swe-pod
+./swe-pod/install.sh
 ```
 
-Every role definition pins `model: opus`. The lead is your own session, which
-no file pins, so start it on Opus.
+The installer symlinks the six agent role definitions (spec, plan, lead, build,
+test, review) and the `swe-pod` skill into
+your global Claude config - `~/.claude/`, or `$CLAUDE_CONFIG_DIR` - so every
+session sees the same agents and skills, and a `git pull` of swe-pod reaches
+Claude via these symlinks. 
 
-**On a mesh node**, the agent-mesh installer already links `space-librarian`.
-Mount this repo in the bus at `<bus>/swe-pod/` (the path matters, because mesh
-tasks name `swe-pod/agents/swe-<role>.md`), then link from there:
+It also provides `space-librarian`, the Project Space's writer, which
+checks each record before it commits it. That skill comes from the
+***agent-mesh*** repo, and the installer asks whether this machine will run a mesh
+node:
+
+- **No** (`--no-mesh`, the default) fetches just that skill - a sparse clone
+  of agent-mesh into `swe-pod/.deps/`, about 270 KB. No mesh needed.
+- **Yes** (`--mesh`) clones all of agent-mesh beside swe-pod, or at
+  `--agent-mesh <path>`, ready for you to set up a node from its `INSTALL.md`.
+  Then rerun the installer.
+- On a machine that already is a mesh node, it asks nothing and uses the
+  bus's copies (below).
+
+Rerun the install script it to update. `--check` verifies the install and `--uninstall` removes it. On an agent mesh node, run the same installer on every node, whatever roles it holds.
+
+Every role definition pins Claude Opus; the lead is your own session, so suggest starting it on Opus too. The idea here is to size the SWE process by the number and depth of tests, the richness of the spec, the oversight of independent auditors or not, rather than hiring less qualified agents. 
+
+
+## Project Init
+
+A Project Space is a plain git repo with one branch, `main`. Ask for one in
+a Claude Code session, naming the project and the local clones of its code
+repos:
+
+> "Set up a project space for my-project, with the code in ~/src/my-project and
+> ~/src/my-proj-lib."
+
+The `swe-pod` skill works out the rest - it creates a private
+GitHub repo `<you>/my-project-space`, initializes it, and makes the first
+commit.
+
+The Lead then looks for your coding and test standards - in your own Claude guidance and in the code repos' instruction and linter files - and records them in the space's `standards.md`, verbatim or by reference. If it finds none for a language it says so and offers the common default (e.g. PEP 8 for Python) for you to confirm. Every brief quotes the standards that apply, and reviewers check against them.
+
+
+## Usage
+
+Open Claude Code, point it at the project space, and talk to the pod like a
+team. E.g.: 
+
+1. First, you might be having a normal chat with Claude, refining ideas, doing scratch work - these would be captured in the project space. Note when using the mesh, agents by default use a "tmp" space for this kind of pre-work unless pointed at a specific project space - some "tmp" spaces might just die, and some might get promoted - at some point you might be ready to spawn a pod and initiate a project from a chat. 
+
+2. "Start a {small, medium, large} pod for this effort", or let the Lead agent choose. The Spec agent, running in your session or if told to the Lead will spawn it in a subagent, asks questions (if needed) and drafts the spec. You can tell it how you want the work to be planned - e.g. "run the tests on the remote mesh node X" - and it records that in the spec as planning instructions, which the plan and the Lead then follow. You might make other process customizations which will be recorded and followed.
+
+3. "Approved." Read the plan, give the go. The Lead branches each code repo (`change/<id>`) and dispatches the work.
+
+4. "Where are we?" - ask at any time. The `swe-pod` skill answers from the records,
+   and can regenerate `STATUS.md`. The plan is modifiable mid-flight.
+
+5. "Merge it" - when satisfied, give the order to commit and push.
+
+
+## Standards
+
+The SWE Pod comes with its own standards for specs, plans, and tests. Code is written to spec with a test-first approach.
+
+Coding standards, and the use of specific testing or other quality assurance tools is not specified by the SWE Pod. As Project Spaces can be shared, one might expect coding standards to be carried with it. A user or an organization might have their own standards. At time of Project Space init, the Pod Lead will attempt to locate these in context and use them. If none found, some default *might* be used (e.g. PEP8 for Python) but none is guaranteed unless made explicit. 
+
+
+## Pushes & Permissions
+
+The Pod builders will use a branch of the project's repo(s) and the delivery happens above them in the process. The Project Space will want to be pushable. The Lead will attempt to secure these permissions, or notify the user if it cannot, perhaps because it would violate the user's own strict permissions.
+
+You can manually check these permissions:
 
 ```sh
-git -C <bus> submodule add -b main https://github.com/agallojr/swe-pod swe-pod
-git -C <bus> config -f .gitmodules submodule.swe-pod.ignore all
+./swe-pod/access.sh --space <space> --write-space --write-code --repo <code clone>
 ```
 
-## Start a Project Space (once per project)
 
-First create an empty remote repo for the space. Any git remote works,
-including a local bare repo. `<space>` is the absolute path of the new
-checkout.
+## Budgets
 
-```sh
-git init -b main <space>
-cp -R <swe-pod>/templates/space/. <space>/
-cp <swe-pod>/PROCESS.md <space>/
-```
+All these agents can add up to real token costs (perhaps consider the cost of a human pod in comparison). Consider also how software engineering process spans human and non-human actors.
 
-Fill in every `<placeholder>`:
+Sizing the project {small, medium, large} impacts costs directly. Medium and large project planning includes test case runtime estimates, which you can ask to review before giving the go-ahead.
 
-- `space.yaml`: `id: proj:<name>`, `title`, `owners`, `visibility`.
-- `pod.yaml`: one line per code repo with its `remote` and `pin` (the commit
-  the project stands on), the merge order in `depends`, and the large-change
-  `gates`.
-- `README.md` and `AGENTS.md`: the project's name, and one sentence on what it
-  builds.
 
-Make the first commit yourself. After that, every commit goes through the
-librarian.
 
-```sh
-git -C <space> add -A
-git -C <space> commit -m "Start the Project Space"
-git -C <space> remote add origin <space repo url>
-git -C <space> push -u origin main
-```
 
-Keep a local clone of each code repo, with `origin` at its `pod.yaml` remote,
-and tell the lead where it is. Leave `STATUS.md` out. The `swe-pod` skill
-generates it. Record templates stay in `<swe-pod>/templates/records/`, where
-agents read them.
 
-**On a mesh**, also mount the space under `<bus>/spaces/` and list it in
-`<bus>/spaces.yaml` with `access: rw` and its librarian's role. The agent-mesh
-operator manual covers mounting a memory space. Sessions then load it with
-"load <project>".
 
-## Use
 
-Open Claude Code in `<space>`, on Opus, and talk in plain words. There are no
-commands. The pod runs only when you ask for one. Anything else is ordinary
-conversation.
-
-1. "Start a pod: <what you want>", or "a small pod for ...". The spec author
-   asks one question at a time and drafts the spec.
-2. "Approved." For a trivial, small or medium change, that is the go. For a
-   large one, skim the plan first, then say "go". The lead creates
-   `change/<id>` in each code repo and dispatches the tasks.
-3. "Where are we?" at any time. The `swe-pod` skill answers from the records
-   and can regenerate `STATUS.md`.
-4. "Merge it" once verify is green. The lead merges in dependency order and
-   advances the pins.
-
-A change runs five stages: spec, plan, build, verify and integrate. Its size
-sets how much process it gets. Small is the default. Only you set the size.
-
-| Size | Plan | Review | Tests | Fix rounds |
-|---|---|---|---|---|
-| trivial | stub | none | verify only | 2 |
-| small | terse, with a risk table | whole change, Critical and Important only | blind tests where at risk, then verify | 2 |
-| medium | short | per wave if more than one, plus whole change | separate test-writing and verify | 3 |
-| large | full, by a fresh planner | per wave, per at-risk task, plus whole change | separate test-writing and verify | 3 |
-
-`PROCESS.md` is the authority. Agents follow it, quoted into their briefs.
-
-## Rules for your guidance overlay
-
-The pod commits to code repos and to the space, and it writes specs and tests.
-If your base rules forbid that without your say-so, add these three rules to
-your deployment's guidance overlay. Until G1 is in place, you make the commits
-yourself, and the lead gives you the commands.
-
-- **G1. Pod commit scope.** In a pod's code repos, the lead creates each
-  `change/<id>` branch at the go, and builders commit to it and push it. No
-  other branch is created or pushed. The space's librarian may commit to the
-  space's `main` and push it. Never commit to or push a code repo's `main`,
-  and never force-push. Merging, and deleting a merged branch, happen only on
-  the human's word.
-- **G2. A pod change counts as asking.** This applies to the base rules "no
-  separate spec files unless asked" and "write test modules only when asked".
-- **G3. A listed test run after the go counts as operator-posted.** Under
-  any budget policy for long runs, a test or verify task the lead posts after
-  the go counts as operator-posted, for every run the plan lists. The
-  policy's caps and ask points still hold.
-
-These rules loosen nothing else. If you run agent-mesh's git gate, add the
-space root and each code checkout to `~/.claude/mesh-git-allowlist.txt`. A
-check expected to take over 60 s runs under your long-run fences like any
-other run.
-
-## On a mesh
-
-- Roles: `swe.spec`, `swe.plan`, `swe.lead`, `swe.build`, `swe.test` and
-  `swe.review`. A node adds the ones it takes to `AGENT_ROLES` in its identity
-  file.
-- Dispatch: the lead posts a `task.request` to `role:swe.<role>` with
-  `project: proj:<name>`, and optionally `needs:` for an environment class.
-  Remote agents return their files in the task result, and the lead files
-  them through the librarian.
-- Build stays local for now, because a mesh executor does not touch git.
-- The ledger names the role, local or mesh, and the environment class, never
-  a machine. That keeps the space shareable with people who have no mesh. A
-  project can switch between single seat and mesh at any stage boundary.
-
-## Layout
-
-```
-PROCESS.md            the process, as agent instructions (the authority)
-SPEC.md               design doc
-agents/swe-*.md       role definitions: spec, plan, lead, build, test, review
-skills/swe-pod/       status, go and traceability skill; STATUS.md format
-templates/space/      a new Project Space (copied once per project)
-templates/records/    record formats (read in place, never copied)
-spec-process.*        process diagram (D2 source, SVG, PNG)
-```
-
-## Development
-
-The pod is developed as a pod itself: project `proj:swe-pod`, with Project
-Space `agallojr/swe-pod-space`.

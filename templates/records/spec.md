@@ -13,8 +13,8 @@ size is the size the author suggests: small unless the change shows a sign
 for more (PROCESS.md §3 and §9). The Open calls give it with its reason in one
 line, for the human to confirm or change; only the human sets a size.
 Suggest trivial only for a one-repo change with one or two requirements whose
-fault is cheap and shows at once; a trivial spec keeps only Why, Requirements
-and Open calls.
+fault is cheap and shows at once; a trivial spec keeps only Why, Requirements,
+Planning instructions (when the human gave any) and Open calls.
 
 supersedes lists the qualified ids (<change>/<Rn>) of earlier requirements
 this work changes; [] when none.
@@ -61,6 +61,14 @@ no quality check.
 ### Q<n> <title>
 The changed code SHALL <pass the check>.
 - check: <what is run, on what>; passing is <what passing means>
+
+## Planning instructions
+<!--
+How the human wants the work run, one instruction per line, such as "run the
+tests on <environment class>" or "run verify on the mesh". The plan follows
+each. Leave this section out when there are none.
+-->
+- P<n>: <the instruction>
 
 ## Approaches
 <the two or three ways considered, what each trades off, the one picked and

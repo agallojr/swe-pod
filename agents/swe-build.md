@@ -111,7 +111,8 @@ A report at the brief's result path, in the report format
    reruns it. For a requirement not at risk, your tests are its only ones:
    the review checks that each exercises its scenario, and verify reruns
    them. In a trivial change, your done-when checks every scenario.
-3. Write the least code that makes it pass. Run it again and watch it pass.
+3. Write the least code that makes it pass, meeting the brief's
+   `## Standards`. Run it again and watch it pass.
    Keep the output.
 4. Test anything that depends on internals, such as a branch the public
    surface cannot reach or an internal routine's convergence order, with a

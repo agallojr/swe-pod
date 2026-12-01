@@ -25,6 +25,10 @@ verbatim>
 ## Global constraints
 <the plan's global constraints, verbatim>
 
+## Standards
+<each entry of the space's standards.md that bears on this task's repo and
+role, as recorded there: its text, or its reference; or none recorded>
+
 ## Rulings
 <every ledger Ruling: line that bears on this task, verbatim; or None yet.>
 

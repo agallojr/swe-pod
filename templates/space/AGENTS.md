@@ -10,6 +10,7 @@ the code repos `pod.yaml` names.
    it from the records; nobody edits it by hand. If it is missing, run the
    skill to make it.
 2. `pod.yaml`: the code repos, their pins, their merge order and the gates.
+   Then `standards.md`: the coding, test and other standards the work meets.
 3. `PROCESS.md`: the process, at the version `pod.yaml` pins.
 4. For the change you work on: `changes/<id>/spec.md`, then `plan.md`, then
    `ledger.md`. Trust the ledger and the git logs over memory.

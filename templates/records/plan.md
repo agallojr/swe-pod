@@ -19,13 +19,15 @@ small plan is terse: keep sections 1, 2 (only where the tests drive a public
 surface), 5 (its one build task), 6 (the risk table and the one test task,
 with no expensive-runs table), 7 (the whole-change review, Critical and
 Important findings only), 8, 9 (a row for every scenario) and Self-review, with
-their numbers, and leave out 3 Global constraints, 4 File map, 10 Dependency
-summary and Questions for the spec.
+their numbers, and leave out 4 File map, 10 Dependency summary and Questions
+for the spec, and 3 Global constraints unless the spec has planning
+instructions, which section 3 then holds alone.
 
 A trivial plan is a stub, by the spec author: keep sections 1 (one
 sentence), 5 (its one build task, whose done-when checks every scenario), 6
-(the one test task, verify only), 8, 9 and Self-review, and nothing else: no
-risk table and no review task.
+(the one test task, verify only), 8, 9 and Self-review, with 3 when the spec
+has planning instructions, holding them alone, and nothing else: no risk
+table and no review task.
 -->
 
 ## 1. Goal and approach
@@ -36,8 +38,9 @@ risk table and no review task.
 flags, file formats, output fields, exact names>
 
 ## 3. Global constraints
-<copied verbatim from the spec: units, tolerances, version floors, naming
-rules>
+<copied verbatim from the spec: its planning instructions, as
+- P<n>: <the instruction>
+then units, tolerances, version floors, naming rules>
 
 ## 4. File map
 | Repo | File | Create or change | One responsibility | Task |
