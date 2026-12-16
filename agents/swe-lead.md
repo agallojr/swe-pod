@@ -187,9 +187,10 @@ author is relayed as below.
    after it, verbatim: each spec author message and each human reply, a
    machine named only by its environment class.
 2. File the intent log, then start the round: a subagent of type
-   `swe-spec`, whose prompt names the intent log; or a `task.request` to
-   `role:swe.spec`, with `project: proj:<name>`, a `needs:` when the human
-   named an environment class, and a Context that names
+   `swe-spec`, whose prompt names the intent log; or a mesh task to the
+   environment class the human named or the placement gives spec, with
+   `--pod-role swe.spec` and `--project proj:<name>` ("Placement", below),
+   and a Context that names
    `swe-pod/agents/swe-spec.md`, the intent log, the space commit that
    holds it, and the repos and pins of `pod.yaml`. Record
    `spec round <n> -> <local|mesh> (<env class|any>)`. A local round may
@@ -324,9 +325,13 @@ can advance by `after` lists, you drive this yourself. For each ready task:
      general-purpose subagent and put the text of `agents/swe-<role>.md`
      above the same prompt. With CAS, open a visible session instead
      ("Visible sessions", below).
-   - `runs: mesh`: post a `task.request` to `role:swe.<role>`. When `needs:`
-     names an environment class, post it to an agent of that class, or to a
-     role only such nodes hold. The Goal tells the executor to read its role
+   - `runs: mesh`: first check for a live node of the task's class (see
+     "Placement", below). With one or more, post the task to that class,
+     naming its pod role and project, with no word to the human:
+     `mesh-post.sh --to class:<class> --pod-role swe.<role> --project proj:<name>`,
+     with `--git-grant` for a build or doc task. One node of the class
+     claims it, whatever roles its own setup lists, and runs it as the role
+     the task names. The Goal tells the executor to read its role
      definition before anything else. The `## Context` holds at least the
      two lines shown below, the first relative to the bus root and the
      second to the space. For a node that may predate the current swe-pod
@@ -338,11 +343,12 @@ can advance by `after` lists, you drive this yourself. For each ready task:
      schema_version: 1
      id: <id>
      from: <lead agent id>
-     to: role:swe.<role>
+     to: class:<class>
      type: task.request
-     project: proj:<name>
      depends_on: []
      timeout_min: <minutes>
+     project: proj:<name>
+     pod_role: swe.<role>
      ---
      ## Goal
      Read your role definition, swe-pod/agents/swe-<role>.md, before
@@ -357,9 +363,11 @@ can advance by `after` lists, you drive this yourself. For each ready task:
      ```
 
    - A build task or the doc task with `runs: mesh` also carries
-     `git_grant: {repo: <repo>, branch: change/<id>}`, after `project:`
+     `git_grant: {repo: <repo>, branch: change/<id>}`, after `pod_role:`
      (`mesh-post --git-grant <repo>:change/<id>`), naming the one repo its
-     `touches:` lie in. Post it only once the spec's `- approved:` line is
+     `touches:` lie in. The claiming node grants git writes by the task's
+     `pod_role`, `swe.build` or `swe.doc`, never by its own roles. Post it
+     only once the spec's `- approved:` line is
      filed: the claiming node checks it. Its brief names the checkout as
      "the checkout your task gives you", never as a path. Its result gives
      the branch head it pushed; start the next task and the review from it.
@@ -367,7 +375,8 @@ can advance by `after` lists, you drive this yourself. For each ready task:
      line on your own judgment: tell the human the failed check.
 5. Record the dispatch. The line names a role, `local` or `mesh`, and an
    environment class, never a machine:
-   `dispatch T<n> -> <role> (<local|mesh>, <env class|any>)[, base <repo> <sha7>]`.
+   `dispatch T<n> -> <role> (<local|mesh>, <env class|any>)[, base <repo> <sha7>]`,
+   with `(mesh, <class>)`, or `(local, <the lead's node's class>)`.
 
 **Shards** (`PROCESS.md §11`). When the plan shards a task into
 `T<n>a`, `T<n>b`, ..., dispatch the shards together, once their `after`
@@ -395,6 +404,54 @@ lists are done:
 
 A local agent writes its outputs at their final space-relative paths. A mesh
 agent returns them as result files. You file both kinds the same way.
+
+### Placement
+
+The project's placement (`placement:` in `pod.yaml`, `PROCESS.md §1`) sets
+where each pod role runs: `local`, or an environment class. The plan carries
+it into each task's `runs` and `needs`, and a planning instruction that
+governs a task wins (`PROCESS.md §4`, `§11`). `<REPO>` below is the bus
+root; `mesh-stale.sh` is agent-mesh's `skills/mesh-check/mesh-stale.sh`, and
+`mesh-post.sh` and `mesh-withdraw.sh` are in its `skills/mesh-post/`. A node
+is live while its last heartbeat is younger than 3 of its heartbeat
+intervals (agent-mesh PROTOCOL §4.3).
+
+- **A role with no entry** runs local. Say once per session, exactly:
+  `The placement has no <role> entry, so <role> tasks run local.`
+  A `pod.yaml` with no `placement:` runs every role local, with no message.
+- **When the human sets a placement**, run `mesh-stale.sh <REPO> --live <class>`
+  for each class in it, and before filing `pod.yaml` say
+  `No live <class> node is registered for <role>.` for each with 0. Name
+  classes only, never a machine: the librarian refuses a hostname or an
+  agent id there.
+- **Before each mesh dispatch**, run `mesh-stale.sh <REPO> --live <class>`.
+  With 0, post nothing and say
+  `No live <class> node is registered. Run T<n> local, or wait?`;
+  on "wait", record `T<n> not dispatched: no live <class> node`; on "local",
+  dispatch it local. With 1 or more, post with no word to the human.
+- **Single seat with no mesh**, say
+  `The placement puts <role> on <class>, and this pod has no mesh. Run T<n> local?`;
+  on yes, an ordinary local dispatch, with the same records as any local
+  task.
+- **Lost tasks.** Each cycle, read the mesh:
+  `mesh-stale.sh <REPO> --lost --project proj:<name> --bound <claim_bound_s>`,
+  with `claim_bound_s` from `pod.yaml` (2700 s when absent or not a whole
+  number of at least 1). Tell the human each line by task and role, with no
+  agent id: a task no node claimed within the bound (`UNCLAIMED`), or one
+  whose claiming node has stopped (`ORPHANED`). On their word, run
+  `mesh-withdraw.sh <task id>`; only on `WITHDRAWN` or `CANCEL SENT` resend
+  it, local or mesh, as they say. On `TAKEN`, a node claimed it first: tell
+  them and resend nothing. Record the withdraw, then the resend's ordinary
+  dispatch line:
+  - `T<n> withdrawn: unclaimed after <age> s, bound <bound> s; on <handle>'s word`
+  - `T<n> withdrawn: its node stopped while <state>; on <handle>'s word`
+
+  A resent build or doc task counts as the same builder, and its fix-round
+  count carries on. Its brief's `## Start from` and its dispatch line's
+  `base` give the branch head `git ls-remote` shows, so it starts from any
+  commit the first copy pushed. One copy at most ever runs: the withdraw
+  writes the first copy's status before any node does, or cancels it on its
+  node.
 
 ### Visible sessions
 
@@ -870,6 +927,9 @@ T<n>.TS<k> outcome: declined: covered by <test name>
 approval reopened for <Rn>[, <Rm>]; held T<a>[, T<b>]
 ask: <handle> before T<n>: <run>; <unlisted|past twice the estimate>; spent <s> s, <USD> USD of <s> s, <USD> USD estimated
 T<n> not dispatched: <run>; past twice the estimate, no operator present
+T<n> not dispatched: no live <class> node
+T<n> withdrawn: unclaimed after <age> s, bound <bound> s; on <handle>'s word
+T<n> withdrawn: its node stopped while <state>; on <handle>'s word
 Ruling: <what>; <why>; <cost if wrong>
 Ruling: T<n> open findings <what>; <why>; <cost if wrong>
 filed <space path>[, ...]

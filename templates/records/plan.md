@@ -54,6 +54,10 @@ reviewer could reject while approving its neighbor. Steps pin exact values and
 assertions, and give a function body only for an algorithm the signature and
 tests leave open. Each entry has a risk line. A builder's test is a unit test
 or, in a repo with no unit suite, a check in the build task's done-when.
+Each task takes its runs and needs from its role's entry in the placement
+(pod.yaml): local gives runs: local and needs: any; a class gives runs: mesh
+and needs: <class>. A planning instruction that governs the task wins, as
+PROCESS.md section 11 rules.
 -->
 ### T<n> <title>
 - role: build
@@ -84,8 +88,8 @@ entry out.
 - role: doc
 - repo: <repo>[, <repo>]
 - after: [<every build task>]
-- runs: local
-- needs: any
+- runs: <local|mesh>
+- needs: <environment class|any>
 - serves: [<the user-visible requirements>]
 - touches: <the user docs known now: manual, installation, the guide parts
   of a README; the writer edits those it lists under ## Docs found, and in a
@@ -193,14 +197,14 @@ review: their own reviews cover it.
 - role: review
 - after: [<the build tasks of wave w not reviewed alone>]
 - runs: <local|mesh>
-- needs: any
+- needs: <environment class|any>
 - done when: a review record over those tasks' diffs from base to head
 
 ### T<n> Review of T<m>
 - role: review
 - after: [T<m>], a build task whose entry has risk: at risk
 - runs: <local|mesh>
-- needs: any
+- needs: <environment class|any>
 - done when: a review record for T<m>'s diff from base to head
 
 ### T<n> Whole-change review
@@ -208,7 +212,7 @@ review: their own reviews cover it.
 - after: [<verify task>], at its first green run; with one wave, [<every
   build task>], before verify; and the doc task, when there is one
 - runs: <local|mesh>
-- needs: any
+- needs: <environment class|any>
 - done when: a review record over the spec, the plan, every repo's diff, the
   latest evidence when there is one, and the ledger's deferred minors and
   rulings, and with a doc task the writer's docs

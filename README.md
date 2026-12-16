@@ -17,6 +17,8 @@ SWE Pod is similar to but not quite the same as other process-oriented approache
 
 Each role can be assigned to an agent (whose role responsibilities are defined in `agents/swe-<role>.md`). While a small project might shrink the pod by assigning spec writing and project planning to the same agent, the spec author, builder, and tester are never the same agent. Not all roles need coverage in small efforts. 
 
+Where each role runs is the project's placement, a line in the Project Space's `pod.yaml`: `local`, or an environment class of the mesh such as `linux-server`. Pod roles are not node roles: no mesh node lists one in its setup. A mesh task names its role (`pod_role:`), and any node of the class the placement names runs it as that role.
+
 - **Human** - you. Approves the spec, says go, and says when to merge.
 - **Lead** - your own session after you ask the pod to go. Creates
   branches, writes briefs, dispatches the other roles, keeps the ledger, makes
@@ -61,7 +63,7 @@ node:
 - On a machine that already is a mesh node, it asks nothing and uses the
   bus's copies (below).
 
-Rerun the install script it to update. `--check` verifies the install and `--uninstall` removes it. On an agent mesh node, run the same installer on every node, whatever roles it holds.
+Rerun the install script it to update. `--check` verifies the install and `--uninstall` removes it. On an agent mesh node, run the same installer on every node: any node of a class the placement names may be asked to run any pod role.
 
 Every role definition pins Claude Opus; the lead is your own session, so suggest starting it on Opus too. The idea here is to size the SWE process by the number and depth of tests, the richness of the spec, the oversight of independent auditors or not, rather than hiring less qualified agents. 
 
@@ -89,7 +91,7 @@ team. E.g.:
 
 1. First, you might be having a normal chat with Claude, refining ideas, doing scratch work - these would be captured in the project space. Note when using the mesh, agents by default use a "tmp" space for this kind of pre-work unless pointed at a specific project space - some "tmp" spaces might just die, and some might get promoted - at some point you might be ready to spawn a pod and initiate a project from a chat. 
 
-2. "Start a {small, medium, large} pod for this effort", or let the Lead agent choose. The Spec agent, running in your session or if told to the Lead will spawn it in a subagent, asks questions (if needed) and drafts the spec. You can tell it how you want the work to be planned - e.g. "run the tests on the remote mesh node X" - and it records that in the spec as planning instructions, which the plan and the Lead then follow. You might make other process customizations which will be recorded and followed.
+2. "Start a {small, medium, large} pod for this effort", or let the Lead agent choose. The Spec agent, running in your session or if told to the Lead will spawn it in a subagent, asks questions (if needed) and drafts the spec. You can tell it how you want the work to be planned - e.g. "run the tests on a linux-server node of the mesh" - and it records that in the spec as planning instructions, which the plan and the Lead then follow. You might make other process customizations which will be recorded and followed.
 
 3. "Approved." Read the plan, give the go. The Lead branches each code repo (`change/<id>`) and dispatches the work. Run from the CodeAgentSwarm app, the Lead opens each pod member in its own tab, which you can watch and talk to; it learns a member is done from the record the member writes, so telling the Lead "T3 is done" moves it on at once. Without the app, members run as subagents of the Lead's session.
 

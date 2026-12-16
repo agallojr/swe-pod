@@ -1,6 +1,6 @@
 # SWE Pod process
 
-process: swe-pod-process@8
+process: swe-pod-process@9
 
 This is the SWE Pod process, written as instructions to the agent doing the
 work. Each rule names the role it binds; where a section says "you", it means
@@ -44,12 +44,14 @@ project-level test to the Project Space.
 ```yaml
 pod: 1
 project: fvm-vqls
-process: swe-pod-process@8         # pinned PROCESS.md version
+process: swe-pod-process@9         # pinned PROCESS.md version
 repos:
   qutil: {remote: "<url>", pin: "<sha>"}
   fvm:   {remote: "<url>", pin: "<sha>"}
 depends: {fvm: [qutil]}            # merge order: qutil before fvm
 gates: {spec: human, plan: human-skim, merge: human}   # a large change's gates
+placement: {spec: local, plan: local, lead: local, build: linux-server, test: linux-server, review: local, doc: local}
+claim_bound_s: 2700    # s a mesh task may stay unclaimed before the lead reports it
 ```
 
 (Values illustrative.)
@@ -60,6 +62,18 @@ gates: {spec: human, plan: human-skim, merge: human}   # a large change's gates
 - `depends:` is the merge order (§8).
 - `gates:` says who passes each gate (§2). It names the gates of a large
   change; a trivial, small or medium change has no plan skim (§9).
+- `placement:` is the project's placement: for each of the seven pod roles
+  (spec, plan, lead, build, test, review, doc), where it runs, `local` or an
+  environment class matching `^[a-z0-9][a-z0-9-]*$`, from the vocabulary of
+  agent-mesh's `AGENT_CONTEXT` (PROTOCOL §4.1). It is never a hostname or
+  agent id: the librarian's profile check refuses one, naming it, as for any
+  record. The plan takes each task's `runs` and `needs` from it (§4), and
+  the lead dispatches by it (§11). A role with no entry runs local, and the
+  lead says so once per session; a `pod.yaml` with no `placement:` runs
+  every role local, with no message.
+- `claim_bound_s:` is how long, in whole s of at least 1, a mesh task may
+  stay unclaimed before the lead reports it (§11). Absent or any other
+  value, it is 2700 s.
 
 ### Branches
 
@@ -198,7 +212,7 @@ with no word, it is the first.
      each reply of the human, verbatim, a machine named only by its
      environment class.
   2. Each round, the lead files the intent log and starts the spec author:
-     a subagent of type `swe-spec`, or a `task.request` to `role:swe.spec`
+     a subagent of type `swe-spec`, or a mesh task with `pod_role: swe.spec`
      (§11) whose Context names the intent log, the space commit that holds
      it, and the repos and pins of `pod.yaml`. It records
      `spec round <n> -> <local|mesh> (<env class|any>)` in the ledger. A
@@ -421,9 +435,12 @@ code it describes has written the code instead.
    reviewer could reject while approving its neighbor. Steps pin exact
    values and assertions. They give a function body only for an algorithm
    the signature and tests leave open. Each build task entry has
-   `- risk: <at risk|small>: <reason>`. Build tasks run `local` for now
-   (§11). A task a planning instruction governs follows it in its `runs`,
-   `needs` and `after`, and in how the tasks are split and run together.
+   `- risk: <at risk|small>: <reason>`. Each task takes its `runs` and
+   `needs` from its role's entry in the placement (`pod.yaml`, §1): `local`
+   gives `runs: local` and `needs: any`; a class gives `runs: mesh` and
+   `needs: <class>`. A planning instruction that governs the task wins, as
+   §11 rules: the task follows it in its `runs`, `needs` and `after`, and in
+   how the tasks are split and run together.
 
    A medium or large plan has one doc task exactly when a requirement is
    user-visible; a trivial or small plan has none, and its build task's
@@ -432,8 +449,8 @@ code it describes has written the code instead.
    project, or what they see when they do. The doc task, `role: doc`, comes
    after every build task, and the whole-change review comes after it. Its
    `serves:` names the user-visible requirements, its `touches:` the user
-   docs, and it runs `local`, like a build task (§11). A doc task is done
-   once it has reported; its docs close with the whole-change review.
+   docs, and its `runs` and `needs` come from the placement, like any task.
+   A doc task is done once it has reported; its docs close with the whole-change review.
 6. **Test tasks:** first, except in a trivial change, the risk table, and
    for a medium or large change the expensive runs ("Risk and the tests it
    calls for", below). A small or trivial change then has one test task
@@ -593,7 +610,8 @@ test without one.
   each test shard runs, or the rule the lead follows to split them at
   dispatch. Between them, the shards of a verify run everything verify must
   give a result for (§7).
-- Build shards run `local`, like every build task, for now (§11).
+- Each shard takes its `runs` and `needs` from the placement, like any
+  task, unless a planning instruction governs it.
 
 Then come the plan's last two sections, `Self-review` and `Questions for the
 spec`; a terse or stub plan has the first only. Sort each question as (a)
@@ -1289,8 +1307,10 @@ task (§5).
 
 ## 10 Roles
 
-Each pod role is held by an agent, local or on the mesh, where the role is
-`swe.<role>`. Stay in your lane:
+Each pod role runs as an agent, local or on the mesh, where the role is
+`swe.<role>`. On the mesh the task names its role (`pod_role:`, agent-mesh
+PROTOCOL §5): pod roles are not node roles, and any node of the class the
+placement names may run any of them. Stay in your lane:
 
 | Role | Writes | Never |
 |---|---|---|
@@ -1312,10 +1332,15 @@ different agent from the spec author too; for a trivial, small or medium
 change the spec author may write the plan. A different agent means at
 least a fresh context started from a brief or the operator's request, never
 another agent's session. Independence between agents comes from a fresh
-session or another node. Every role runs on Opus (§5). One node may hold
+session or another node. Every role runs on Opus (§5). One node may run
 several roles if each task runs as its own agent.
 
-**Placement.**
+**Placement.** The project's placement (`placement:` in `pod.yaml`, §1) sets
+where each role runs: local, or an environment class. The plan carries it
+into each task's `runs` and `needs` (§4), unless a planning instruction
+governs the task, and the lead dispatches by it (§11). A role with no entry
+runs local. The human sets the placement and may change it at any stage
+boundary; the lead files it. The usual choices:
 
 | Role | Usually |
 |---|---|
@@ -1325,7 +1350,7 @@ several roles if each task runs as its own agent.
 | build | local or remote; several at once when the plan allows |
 | test | remote, on a node of the environment class the checks need; agent-class and live-class tests are costly |
 | review | anywhere |
-| doc | local or remote, like build (§11) |
+| doc | local or remote, like build |
 
 A remote build or doc task runs under a git grant (§11), which lets its
 executor push only `change/<id>`.
@@ -1398,27 +1423,54 @@ goes. Machine paths never go in a brief. Each role's definition is
     policy and the blind rule bind a session as they bind a subagent. A
     member reads and messages no other session. A test's own harness
     agents are not members, and still run through the Agent tool.
-- **`runs: mesh`.** Post a `task.request` to the role queue `swe.<role>`
-  (PROTOCOL §5). Any holder of that role claims it, accept-as-claim, on any
-  node. `needs:` narrows it to nodes of one environment class: post to an
-  agent of that class directly, or to a role only such nodes hold. Set
-  `project: proj:<name>` so the claiming node loads the space for its
-  executor. The Context names the role definition, relative to the bus root,
-  and the brief, relative to the space; the Goal tells the executor to read
-  the role definition first. For a node that may predate the change, the
-  Context also gives the repo URLs, the space commit that holds the brief,
-  and the commit set under test, as separate lines.
+- **Where a task runs.** The project's placement (§1, §10) sets where
+  each role runs, and the plan carries it into each task's `runs` and
+  `needs` (§4); a planning instruction that governs a task wins. A role with
+  no entry runs local, and you say once per session, exactly:
+  `The placement has no <role> entry, so <role> tasks run local.`
+  A `pod.yaml` with no `placement:` runs every role local, with no message.
+- **A live node first.** A node of a class is live while its last heartbeat
+  is younger than 3 of its heartbeat intervals (agent-mesh PROTOCOL §4.3).
+  `<REPO>` below is the bus root; `mesh-stale.sh` is agent-mesh's
+  `skills/mesh-check/mesh-stale.sh`, and `mesh-post.sh` and
+  `mesh-withdraw.sh` are in its `skills/mesh-post/`.
+  - Before each mesh dispatch, run `mesh-stale.sh <REPO> --live <class>`.
+    With 0, post nothing and say
+    `No live <class> node is registered. Run T<n> local, or wait?`;
+    on "wait", record `T<n> not dispatched: no live <class> node`; on
+    "local", dispatch it local. With 1 or more, post with no word to the
+    human.
+  - When the human sets a placement, run `--live` for each class in it, and
+    before filing `pod.yaml` say
+    `No live <class> node is registered for <role>.` for each with 0.
+  - Single seat with no mesh, say
+    `The placement puts <role> on <class>, and this pod has no mesh. Run T<n> local?`;
+    on yes, an ordinary local dispatch, with the same records as any local
+    task.
+- **`runs: mesh`.** Post the task to its environment class, naming its pod
+  role and project:
+  `mesh-post.sh --to class:<class> --pod-role swe.<role> --project proj:<name>`,
+  with `--git-grant` for a build or doc task. One node of that class claims
+  it, accept-as-claim (PROTOCOL §6), whatever roles its own setup lists, and
+  runs it as the role the task names (PROTOCOL §5). `project:` makes the
+  claiming node load the space for its executor. The Context names the role
+  definition, relative to the bus root, and the brief, relative to the
+  space; the Goal tells the executor to read the role definition first. For
+  a node that may predate the change, the Context also gives the repo URLs,
+  the space commit that holds the brief, and the commit set under test, as
+  separate lines.
 
   ```markdown
   ---
   schema_version: 1
   id: 20261102T1405-0003
   from: <lead agent id>
-  to: role:swe.test
+  to: class:linux-server
   type: task.request
-  project: proj:fvm-vqls        # loads the space for the executor
   depends_on: []
   timeout_min: 120
+  project: proj:fvm-vqls        # loads the space for the executor
+  pod_role: swe.test            # the role the claiming node runs it as
   ---
   ## Goal
   Read the role definition named in Context before anything else. Then run
@@ -1435,13 +1487,34 @@ goes. Machine paths never go in a brief. Each role's definition is
   Return the failing output. Do not edit tests or code.
   ```
 
+- **Lost tasks.** Each cycle, read the mesh:
+  `mesh-stale.sh <REPO> --lost --project proj:<name> --bound <claim_bound_s>`.
+  Tell the human each line by task and role, with no agent id: a task no
+  node claimed within the bound (`UNCLAIMED`), or one whose claiming node
+  has stopped (`ORPHANED`). On their word, run `mesh-withdraw.sh <task id>`;
+  only on `WITHDRAWN` or `CANCEL SENT` resend it, local or mesh, as they
+  say. On `TAKEN`, a node claimed it first: tell them and resend nothing.
+  Record the withdraw, then the resend's ordinary dispatch line:
+  - `T<n> withdrawn: unclaimed after <age> s, bound <bound> s; on <handle>'s word`
+  - `T<n> withdrawn: its node stopped while <state>; on <handle>'s word`
+
+  A resent build or doc task counts as the same builder, and its fix-round
+  count carries on. Its brief's `## Start from` and its dispatch line's
+  `base` give the branch head `git ls-remote` shows, so it starts from any
+  commit the first copy pushed. One copy at most ever runs: the withdraw
+  writes the first copy's status before any node does, or cancels it on its
+  node.
 - **Mesh executor.** If you execute a pod task from the mesh, read the role
   definition your `task.request` names before anything else, then the brief.
+  Your node runs it as the task's `pod_role`, whatever roles its setup lists.
 - **Build and doc tasks on the mesh.** A build task or the doc task may
   run `local` or `mesh`. A mesh executor writes no git except under a git
   grant (PROTOCOL §5). So post a mesh build or doc task with
+  `pod_role: swe.build` or `swe.doc` and
   `git_grant: {repo: <repo>, branch: change/<id>}` (`mesh-post --git-grant
   <repo>:change/<id>`), naming the one repo its brief's `touches:` lie in.
+  The claiming node grants git writes by the task's `pod_role` alone, never
+  by its own roles, and blocks a grant on any other role.
   The task also needs `project:`, and the spec's `- approved:` line must be
   filed first: the claiming node refuses a grant for a change that is not
   approved. That node clones the branch into a checkout of its own. Its
@@ -1495,8 +1568,9 @@ goes. Machine paths never go in a brief. Each role's definition is
   all done.
 - **What the space records.** Record each dispatch as
   `dispatch T<n> -> <role> (<local|mesh>, <env class|any>)[, base <repo> <sha7>]`.
-  The line names the role, `local` or `mesh`, and the environment class, and
-  no machine. Mesh task ids and agent ids stay in the bus, so the
+  The line names the role, `local` or `mesh`, and the environment class:
+  `(mesh, <class>)`, or `(local, <the lead's node's class>)`, and no
+  machine. Mesh task ids and agent ids stay in the bus, so the
   space can be handed to someone with no access to the mesh.
 - **Fences.** Pod roles loosen no mesh fence. The git gate, the solver-run
   fence and the budget policy bind every pod agent, and heavy checks run
