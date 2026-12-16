@@ -742,6 +742,22 @@ Return the failing output. Do not edit tests or code.
 > worker or at its deadline. The lead still runs in the human's session. A
 > lead on the mesh is a later change.
 
+> Note (direct edit `pod-members-visible`, `swe-pod-process@8`, made on the
+> operator's word outside the pod, with no spec, 2026-12-15; decision
+> `20261215T0339Z-pod-members-visible` in proj:swe-pod): when the lead runs
+> in the CodeAgentSwarm app, which it checks once per session through the
+> app's `check_active` tool, each local member (spec author, planner, and
+> every local task, shard and fix round) runs as its own visible session,
+> opened with the app's `spawn_session`, so the operator can watch and talk
+> to it. A local spec author then works with the human first-hand, with no
+> relay. A session's result does not flow back to the lead: the member
+> writes its record at its path as its last step, and the lead learns it is
+> done by reading the space each cycle, when the human says so, or when the
+> app reports the session finished, never from its transcript. A send-back
+> or fix round is a new session of the same role. Without the app, a false
+> result or any error, dispatch is unchanged, and mesh dispatch is the same
+> either way. Every fence holds in both modes.
+
 ## 8. The Project Space
 
 One branch, `main`; work in flight is kept apart by folder (§4).

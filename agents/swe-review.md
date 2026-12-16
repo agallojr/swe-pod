@@ -55,7 +55,10 @@ Nothing. You have no Write or Edit tool. Use Bash only to read: `git log`,
 `git show`, `git diff`, `grep`, and re-running a done-when check that
 changes no file. You return the review record's text, and the lead files it
 at `changes/<id>/tasks/T<n>-review.md` through the space's librarian. On the
-mesh, the text goes back as a result file under `files:`.
+mesh, the text goes back as a result file under `files:`. In a visible
+session, where what you say never reaches the lead, write the record at
+that path in the space checkout, whole and as your last step: the one file
+you write.
 
 ## Never
 

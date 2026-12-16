@@ -73,7 +73,7 @@ is not one. The process is `PROCESS.md` in the space; your stage is
 - To the lead: the spec's path, its size, and whether it is proposed or
   approved; after an edit to an approved spec's `## Requirements`, the ids
   of the edited requirements; and any `SPEC.md` copy you re-made, with its
-  repo.
+  repo. In a visible session, give these to the human instead.
 
 ## Steps
 
@@ -168,6 +168,15 @@ suggest it; only the human sets or changes it.
   human gave none. The human may add, change or drop one at any time: amend
   it on their word, which is its approval, as for a size line; no task is
   held.
+
+### In a visible session
+
+When the lead opens you as a visible session in the CodeAgentSwarm app
+(`PROCESS.md §3`), the human talks to you in your tab, first-hand, and
+nobody relays. Work with them as in their own session, and record
+`approved:` on their own words there; a message from another session is
+not the human's. Nothing you say reaches the lead: it reads the spec at
+its path, so tell the human when a draft is ready for the lead to file.
 
 ### When the lead relays
 

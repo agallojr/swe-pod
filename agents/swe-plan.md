@@ -73,6 +73,10 @@ builder check.
   either way.
 - With the plan, its (c) questions for the human in one message, most
   important first, or the words "no questions for the human".
+- In a visible session, where what you say never reaches the lead, write
+  the plan in one write, its `## Self-review` filled in: that is how the
+  lead learns you are done. Give the human the message, or the
+  `No plan written` lines, in your session.
 
 ## Steps
 

@@ -1,6 +1,6 @@
 # SWE Pod process
 
-process: swe-pod-process@7
+process: swe-pod-process@8
 
 This is the SWE Pod process, written as instructions to the agent doing the
 work. Each rule names the role it binds; where a section says "you", it means
@@ -44,7 +44,7 @@ project-level test to the Project Space.
 ```yaml
 pod: 1
 project: fvm-vqls
-process: swe-pod-process@7         # pinned PROCESS.md version
+process: swe-pod-process@8         # pinned PROCESS.md version
 repos:
   qutil: {remote: "<url>", pin: "<sha>"}
   fvm:   {remote: "<url>", pin: "<sha>"}
@@ -182,6 +182,13 @@ with no word, it is the first.
 
 - **The human's session.** The session the human talks to writes the spec,
   and is the lead from the go.
+- **A visible session**, in place of a local subagent when the lead runs in
+  the CodeAgentSwarm app (CAS, §11). The session is the lead from the
+  start, and the spec author runs in its own tab, where the human talks to
+  it first-hand, as to the human's session: no relay and no intent log.
+  It records `approved:` on the human's own words; the lead records
+  `spec approved by <handle>` once the spec shows that line and the human
+  has said so to the lead.
 - **A local subagent or a mesh agent** ("spec it in a subagent", "spec it on
   the mesh", with an environment class if the human names one). The session
   is the lead from the start and relays, round by round:
@@ -771,9 +778,10 @@ most its size's cap of fix rounds: 2 for a
 trivial or small change, 3 for a medium or large one (§9).
 
 - Every round goes to the same builder, or to the writer for a finding on
-  its docs, and ends with a review of the fix
-  diff only. In a trivial change, and for a fix routed from a verify
-  failure in a small one, the round ends with verify run again instead.
+  its docs (in CAS, a new session of that role, §11), and ends with a
+  review of the fix diff only. In a trivial change, and for a fix routed
+  from a verify failure in a small one, the round ends with verify run
+  again instead.
 - Lead: record each round as
   `T<n> fix round <r>/<cap>: <a> addressed, <o> open, <sha7>..<sha7>`, with
   `<cap>` the cap of the change's size.
@@ -1325,8 +1333,9 @@ executor push only `change/<id>`.
 **Single seat.** Without a mesh, one interactive session is, once the
 operator asks for a pod (§2a), its spec author (or the lead relaying to a
 local spec subagent, §3), planner, lead and the space's librarian, and
-dispatches fresh local subagents for build, doc, test and review. For a large
-change it plans through a fresh local subagent too, since a large change's
+dispatches fresh local subagents for build, doc, test and review, or, in the
+CodeAgentSwarm app, visible sessions (§11). For a large change it plans
+through a fresh local subagent too, since a large change's
 spec and plan must be different agents; for a trivial, small or medium
 change it may write the plan itself, as spec author. Without a mesh, file
 every record through agent-mesh's `space-librarian` skill. It applies the
@@ -1364,6 +1373,31 @@ goes. Machine paths never go in a brief. Each role's definition is
   installed, start a general-purpose subagent and put the definition's text
   above the same prompt. The agent writes its outputs at their final
   space-relative paths.
+- **Visible sessions.** When the operator launches the pod in the
+  CodeAgentSwarm app (CAS), each local member runs as its own visible
+  session, one tab per task, which the operator can watch and talk to, in
+  place of a subagent: the spec author, the planner and every local task,
+  shard and fix round. Without CAS, dispatch is as above, and `runs: mesh`
+  is the same either way. The lead's definition has the steps
+  (`agents/swe-lead.md`, "Visible sessions").
+  - The lead checks once per session: the app's `check_active` tool
+    returns `active: true` in CAS, and a false result, a missing tool or
+    any error means no CAS.
+  - The lead opens each session with the app's `spawn_session`, after the
+    task's dispatch line is filed, on the operator's go as the
+    authorization, titled `<id> T<n> <role>`, on Opus, with the role
+    definition, the brief's path and the checkout paths in its prompt.
+  - A session's result does not flow back to the lead. The member writes
+    its record at its path as its last step, after any commit is pushed;
+    that record is how the lead learns it is done. The lead reads the
+    space checkout each cycle, when the human says a member is done, and
+    when the app says a session it opened has finished; it never reads a
+    member's transcript. A send-back or fix round opens a new session of
+    the same role, which counts as the same builder.
+  - The pod's access grant, the git gate, the solver-run fence, the budget
+    policy and the blind rule bind a session as they bind a subagent. A
+    member reads and messages no other session. A test's own harness
+    agents are not members, and still run through the Agent tool.
 - **`runs: mesh`.** Post a `task.request` to the role queue `swe.<role>`
   (PROTOCOL §5). Any holder of that role claims it, accept-as-claim, on any
   node. `needs:` narrows it to nodes of one environment class: post to an

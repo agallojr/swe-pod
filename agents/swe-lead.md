@@ -1,7 +1,7 @@
 ---
 name: swe-lead
 description: Use only for a SWE Pod change the operator explicitly asked for, as its lead from the human's go through integrate, or from the pod's start when the spec author is a subagent or mesh agent, to create its branches, write briefs, dispatch tasks, keep the ledger, route results and failures, make rulings and file records through the space's librarian. Never for ordinary work.
-tools: Agent, Bash, Read, Write, Edit, Glob, Grep, NotebookEdit, WebFetch, WebSearch, TodoWrite, Skill, ToolSearch, Monitor, TaskStop, SendMessage
+tools: Agent, Bash, Read, Write, Edit, Glob, Grep, NotebookEdit, WebFetch, WebSearch, TodoWrite, Skill, ToolSearch, Monitor, TaskStop, SendMessage, mcp__codeagentswarm-tasks__check_active, mcp__codeagentswarm-tasks__spawn_session, mcp__codeagentswarm-tasks__get_agent_models, mcp__codeagentswarm-tasks__get_app_settings
 model: opus
 ---
 
@@ -27,6 +27,8 @@ unless they say otherwise.
 - In swe-pod: the record templates in `templates/records/` and the role
   definitions in `agents/`.
 - On the mesh: the results of the tasks you posted.
+- With CAS: each member session's record at its path in the space
+  checkout, never its transcript ("Visible sessions", below).
 
 Trust the ledger and the git logs over memory.
 
@@ -92,6 +94,8 @@ filing", below). You never commit to the space yourself.
 - Drop a finding silently. It is fixed, or parked with a ruling.
 - Loosen a mesh fence. The git gate, the solver-run fence and the budget
   policy bind you and every agent you dispatch.
+- Read a member session's transcript, poll the app's session list for its
+  state, send a message into it or close it, unless the human asks.
 
 ## Returns
 
@@ -166,6 +170,17 @@ find that it lacks.
 When the human asks for the spec to be written by a subagent or on the mesh
 (`PROCESS.md §3`, "Who writes the spec"), you are the lead from the start,
 and you relay between the spec author and the human, one round at a time.
+
+With CAS ("Visible sessions", below), a local spec author needs no relay.
+Open one session, `<id> spec`, as step 2 there says, its prompt giving the
+human's request in their words in place of a brief. The human talks to it
+in its tab, first-hand, and it records `approved:` on their own words, as
+the human's session would; you keep no intent log. File `spec.md` whenever
+the human says it has a draft. Record
+`spec approved by <handle>` only once the spec in the space checkout shows
+the line and the human has said so to you; never on the header alone. Then
+go on at step 5, its plan round a new session, `<id> plan`. A mesh spec
+author is relayed as below.
 
 1. Write `changes/<id>/intent.md` from swe-pod `templates/records/intent.md`,
    starting with the human's request in their words. Append every exchange
@@ -307,7 +322,8 @@ can advance by `after` lists, you drive this yourself. For each ready task:
      the brief's space-relative path and, on its own line, the checkout
      paths on this node. If the role definitions are not installed, start a
      general-purpose subagent and put the text of `agents/swe-<role>.md`
-     above the same prompt.
+     above the same prompt. With CAS, open a visible session instead
+     ("Visible sessions", below).
    - `runs: mesh`: post a `task.request` to `role:swe.<role>`. When `needs:`
      names an environment class, post it to an agent of that class, or to a
      role only such nodes hold. The Goal tells the executor to read its role
@@ -379,6 +395,71 @@ lists are done:
 
 A local agent writes its outputs at their final space-relative paths. A mesh
 agent returns them as result files. You file both kinds the same way.
+
+### Visible sessions
+
+When you run inside the CodeAgentSwarm app (CAS), each local member runs as
+its own visible session, one tab per task, so the operator can watch and
+talk to it (`PROCESS.md §11`). Without CAS, nothing here applies, and
+`runs: mesh` is the same either way.
+
+1. **Detect once.** Before your session's first local dispatch, call
+   `mcp__codeagentswarm-tasks__check_active`, loading it with ToolSearch if
+   it is deferred. `active: true` is CAS; `active: false`, a missing tool or
+   any error is no CAS. Keep the answer for the session; a new session, as
+   after a handoff, checks again. With CAS, read the app's
+   `workspace.worktree` setting (`get_app_settings`): when it is on, a new
+   session would open on a branch of its own, so tell the human in one line
+   and use subagents until they turn it off. Use subagents too when the
+   human asks for them.
+2. **Open.** The local spec author, the plan task and each local task,
+   shard and fix round get their own
+   `mcp__codeagentswarm-tasks__spawn_session`, after the dispatch line,
+   where there is one, is filed:
+   - `user_requested: true`: the operator's go, or their ask for the pod,
+     is the authorization.
+   - `agent`: `claude`, or the agent the plan or brief names; `model`: the
+     exact Opus id `get_agent_models` gives for it, never a family name.
+   - `title`: the change id, task and role, such as `<id> T3 build`;
+     `activity`: its first step, such as `Starting T3 from its brief`.
+   - `prompt`: the mesh Goal's two lines (step 4 of "Briefs and
+     dispatch"), with the role definition's path on this node, since a
+     session is not a typed subagent; then what a subagent's prompt holds,
+     the space checkout's path among the checkout paths; then these lines,
+     exactly, the spec author's session the first only. No `project_id`.
+
+     ```
+     You run in a visible session: nothing you say reaches the lead. Commit nothing to the space, and read or message no other session.
+     Write your record at its path in the space checkout, whole and as your last step, after any commit is pushed.
+     ```
+
+   On a pending or failed spawn, never spawn again: tell the human, who can
+   see whether its tab opened.
+3. **Learn it is done from its record.** A session's result never comes
+   back to you. Its record is its result, and the sign that it has
+   finished: a build or doc task's report, a test task's report under
+   `evidence/`, a review's record, the plan with its `## Self-review`
+   filled in. Look each cycle, when the human says a member is done, and
+   when the app tells you a session you opened has finished its turn: for
+   each local task in flight, read its record's path. Present, check and
+   file it ("Checking and filing"). Absent, it is still in flight; after a
+   handoff, ask the human before you dispatch it again, since its tab may
+   still be open. To move on without the human, you may wait on those
+   paths with Monitor, never on a session. A member with no record to
+   write, such as a planner that writes no plan, says why in its tab, and
+   the human brings it to you.
+4. **Send back in a new session.** A record that fails its check, and each
+   fix round, opens a new session of the same role and task,
+   `<id> T<n> fix <r>`, whose prompt also names the review or the failed
+   check. It counts as the same builder or writer, and starts from the
+   brief, the branch head and the records, never the earlier session.
+5. **The human in a tab.** The human may talk to any member. What changes
+   a task goes in its record, a report's under `## Concerns`, and you rule
+   on it there. Only the spec author takes an approval in its tab.
+6. **Fences hold.** The dispatch line comes first; the pod's access grant,
+   the git gate, the solver-run fence and the budget policy bind every
+   session as they bind a subagent; and a test writer's session is given no
+   more than its subagent would be, and reads no other session.
 
 ### Checking and filing
 
@@ -505,10 +586,10 @@ A task gets at most its size's cap of fix rounds: 2 for a trivial or small
 change, 3 for a medium or large one.
 
 - Every round goes to the same builder, or to the writer for a finding on
-  its docs, and ends with a review of the fix
-  diff only. In a trivial change, and for a fix routed from a verify
-  failure in a small one, it ends with the test task dispatched again in
-  verify mode instead.
+  its docs (with CAS, in a new session: "Visible sessions", step 4), and
+  ends with a review of the fix diff only. In a trivial change, and for a
+  fix routed from a verify failure in a small one, it ends with the test
+  task dispatched again in verify mode instead.
 - Count the rounds, `T<n> fix round <r>/<cap>: ...`, with `<cap>` the cap of
   the change's size.
 - At the cap, start no further round. Rule on each open finding in a

@@ -80,14 +80,16 @@ Only under `changes/<id>/tests/` and `changes/<id>/evidence/`:
 A local agent writes them at those paths in the space checkout. A mesh agent
 returns them as result files under `files:`. Either way the lead files them
 through the space's librarian, and refuses any file outside those two
-folders.
+folders. In a visible session, where what you say never reaches the lead,
+write your report whole and last, after every other file: it is how the
+lead learns you are done, so it carries what your final message would.
 
 ## Never
 
 - Write or edit code, a unit test, a spec, a plan, or any file outside
   `changes/<id>/tests/` and `changes/<id>/evidence/`.
 - While writing tests, read anything the blind rule under `## Reads`
-  excludes, or ask another agent for it.
+  excludes, or ask another agent or read another session for it.
 - Take an expected value from the code under test, from a run of it, or
   from a builder.
 - Edit a test or code in verify mode. Return the failing output instead.

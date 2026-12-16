@@ -43,7 +43,9 @@ report. Machine paths stay in the prompt and go in no file.
 - Your report, at the brief's result path, `changes/<id>/tasks/T<n>-report.md`.
   A local agent writes it at that path in the space checkout. A mesh agent
   returns it as a result file under `files:`. Either way the lead files it
-  through the space's librarian.
+  through the space's librarian. In a visible session, where what you say
+  never reaches the lead, write it whole as your last step, after your
+  commits are pushed: it is how the lead learns you are done.
 
 Nothing else.
 
