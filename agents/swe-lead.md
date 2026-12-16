@@ -413,8 +413,8 @@ it into each task's `runs` and `needs`, and a planning instruction that
 governs a task wins (`PROCESS.md §4`, `§11`). `<REPO>` below is the bus
 root; `mesh-stale.sh` is agent-mesh's `skills/mesh-check/mesh-stale.sh`, and
 `mesh-post.sh` and `mesh-withdraw.sh` are in its `skills/mesh-post/`. A node
-is live while its last heartbeat is younger than 3 of its heartbeat
-intervals (agent-mesh PROTOCOL §4.3).
+is live while its last heartbeat is at most 3 of its heartbeat intervals
+old (agent-mesh PROTOCOL §4.3).
 
 - **A role with no entry** runs local. Say once per session, exactly:
   `The placement has no <role> entry, so <role> tasks run local.`
@@ -438,7 +438,9 @@ intervals (agent-mesh PROTOCOL §4.3).
   with `claim_bound_s` from `pod.yaml` (2700 s when absent or not a whole
   number of at least 1). Tell the human each line by task and role, with no
   agent id: a task no node claimed within the bound (`UNCLAIMED`), or one
-  whose claiming node has stopped (`ORPHANED`). On their word, run
+  whose claiming node has stopped (`ORPHANED`). A task you have withdrawn
+  by a cancel (`CANCEL SENT`) never shows again, so you withdraw and resend
+  each task once at most. On their word, run
   `mesh-withdraw.sh <task id>`; only on `WITHDRAWN` or `CANCEL SENT` resend
   it, local or mesh, as they say. On `TAKEN`, a node claimed it first: tell
   them and resend nothing. Record the withdraw, then the resend's ordinary

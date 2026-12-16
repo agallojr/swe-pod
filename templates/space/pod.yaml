@@ -6,5 +6,12 @@ repos:                             # one line per code repo of the project
   <repo-b>: {remote: "<url>", pin: "<sha>"}
 depends: {<repo-b>: [<repo-a>]}    # merge order: <repo-a> before <repo-b>
 gates: {spec: human, plan: human-skim, merge: human}   # a large change's gates
-placement: {spec: local, plan: local, lead: local, build: local, test: local, review: local, doc: local}   # local or an environment class per pod role
+placement:                         # local or an environment class, one role per line
+  spec: local
+  plan: local
+  lead: local
+  build: local
+  test: local
+  review: local
+  doc: local
 claim_bound_s: 2700                # s a mesh task may stay unclaimed before the lead reports it

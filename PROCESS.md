@@ -50,7 +50,14 @@ repos:
   fvm:   {remote: "<url>", pin: "<sha>"}
 depends: {fvm: [qutil]}            # merge order: qutil before fvm
 gates: {spec: human, plan: human-skim, merge: human}   # a large change's gates
-placement: {spec: local, plan: local, lead: local, build: linux-server, test: linux-server, review: local, doc: local}
+placement:                         # where each pod role runs, one per line
+  spec: local
+  plan: local
+  lead: local
+  build: linux-server
+  test: linux-server
+  review: local
+  doc: local
 claim_bound_s: 2700    # s a mesh task may stay unclaimed before the lead reports it
 ```
 
@@ -66,11 +73,12 @@ claim_bound_s: 2700    # s a mesh task may stay unclaimed before the lead report
   (spec, plan, lead, build, test, review, doc), where it runs, `local` or an
   environment class matching `^[a-z0-9][a-z0-9-]*$`, from the vocabulary of
   agent-mesh's `AGENT_CONTEXT` (PROTOCOL §4.1). It is never a hostname or
-  agent id: the librarian's profile check refuses one, naming it, as for any
-  record. The plan takes each task's `runs` and `needs` from it (§4), and
-  the lead dispatches by it (§11). A role with no entry runs local, and the
-  lead says so once per session; a `pod.yaml` with no `placement:` runs
-  every role local, with no message.
+  agent id: the librarian's profile check refuses one, naming its line, as
+  for any record. Write it as a block, one role per line, as above, so that
+  line names the entry. The plan takes each task's `runs` and `needs` from
+  it (§4), and the lead dispatches by it (§11). A role with no entry runs
+  local, and the lead says so once per session; a `pod.yaml` with no
+  `placement:` runs every role local, with no message.
 - `claim_bound_s:` is how long, in whole s of at least 1, a mesh task may
   stay unclaimed before the lead reports it (§11). Absent or any other
   value, it is 2700 s.
@@ -1430,7 +1438,7 @@ goes. Machine paths never go in a brief. Each role's definition is
   `The placement has no <role> entry, so <role> tasks run local.`
   A `pod.yaml` with no `placement:` runs every role local, with no message.
 - **A live node first.** A node of a class is live while its last heartbeat
-  is younger than 3 of its heartbeat intervals (agent-mesh PROTOCOL §4.3).
+  is at most 3 of its heartbeat intervals old (agent-mesh PROTOCOL §4.3).
   `<REPO>` below is the bus root; `mesh-stale.sh` is agent-mesh's
   `skills/mesh-check/mesh-stale.sh`, and `mesh-post.sh` and
   `mesh-withdraw.sh` are in its `skills/mesh-post/`.
@@ -1491,7 +1499,9 @@ goes. Machine paths never go in a brief. Each role's definition is
   `mesh-stale.sh <REPO> --lost --project proj:<name> --bound <claim_bound_s>`.
   Tell the human each line by task and role, with no agent id: a task no
   node claimed within the bound (`UNCLAIMED`), or one whose claiming node
-  has stopped (`ORPHANED`). On their word, run `mesh-withdraw.sh <task id>`;
+  has stopped (`ORPHANED`). A task you have withdrawn by a cancel
+  (`CANCEL SENT`) never shows again, so you withdraw and resend each task
+  once at most. On their word, run `mesh-withdraw.sh <task id>`;
   only on `WITHDRAWN` or `CANCEL SENT` resend it, local or mesh, as they
   say. On `TAKEN`, a node claimed it first: tell them and resend nothing.
   Record the withdraw, then the resend's ordinary dispatch line:

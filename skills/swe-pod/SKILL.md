@@ -548,8 +548,20 @@ checkout whose `space.yaml` says `kind: project`, or one is loaded.
    definition's "Access" says.
 5. **Set the placement.** A new space's `pod.yaml` has no `placement:`
    line, so every pod role runs local. When the human says where roles run
-   ("build and test on linux-server"), add
-   `placement: {spec: local, plan: local, lead: local, build: linux-server, test: linux-server, review: local, doc: local}`
+   ("build and test on linux-server"), add the placement as a block, one
+   role per line, so that a refusal's line names the entry:
+
+   ```yaml
+   placement:
+     spec: local
+     plan: local
+     lead: local
+     build: linux-server
+     test: linux-server
+     review: local
+     doc: local
+   ```
+
    and, if they name one, `claim_bound_s: <s>` (2700 s when absent), naming
    environment classes only, never a machine (`PROCESS.md §1`). Before
    filing it, check each class for a live node as the `swe-lead`
