@@ -93,7 +93,7 @@ team. E.g.:
 
 2. "Start a {small, medium, large} pod for this effort", or let the Lead agent choose. The Spec agent, running in your session or if told to the Lead will spawn it in a subagent, asks questions (if needed) and drafts the spec. You can tell it how you want the work to be planned - e.g. "run the tests on a linux-server node of the mesh" - and it records that in the spec as planning instructions, which the plan and the Lead then follow. You might make other process customizations which will be recorded and followed.
 
-3. "Approved." Read the plan, give the go. The Lead branches each code repo (`change/<id>`) and dispatches the work. Run from the CodeAgentSwarm app, the Lead opens each pod member in its own tab, which you can watch and talk to; it learns a member is done from the record the member writes, so telling the Lead "T3 is done" moves it on at once. Without the app, members run as subagents of the Lead's session.
+3. "Approved." Read the plan, give the go. The Lead branches each code repo (`change/<id>`) and dispatches the work. Run from the CodeAgentSwarm app, the Lead opens each pod member in its own tab, in a project coloured for that change, which you can watch and talk to, and closes the tab once the member's record is filed; it learns a member is done from the record the member writes, so telling the Lead "T3 is done" moves it on at once. Without the app, members run as subagents of the Lead's session.
 
 4. "Where are we?" - ask at any time. The `swe-pod` skill answers from the records,
    and can regenerate `STATUS.md`. The plan is modifiable mid-flight.

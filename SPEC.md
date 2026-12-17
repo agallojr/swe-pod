@@ -760,6 +760,15 @@ Return the failing output. Do not edit tests or code.
 > worker or at its deadline. The lead still runs in the human's session. A
 > lead on the mesh is a later change.
 
+> Note (direct edit `pod-members-close-and-label`, `swe-pod-process@10`,
+> made on the operator's word outside the pod, with no spec, 2026-12-17;
+> decision `20261217T0018Z-pod-members-close-and-label` in proj:swe-pod):
+> in the CodeAgentSwarm app each change gets a project of its own,
+> `pod: <id>`, with a colour no other project has, and its members open in
+> it, each keeping its `<id> T<n> <role>` title; the lead closes a member's
+> session once its record is checked and filed, or sent back, and leaves
+> open one the human is talking to.
+
 > Note (direct edit `pod-members-visible`, `swe-pod-process@8`, made on the
 > operator's word outside the pod, with no spec, 2026-12-15; decision
 > `20261215T0339Z-pod-members-visible` in proj:swe-pod): when the lead runs
