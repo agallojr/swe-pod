@@ -27,7 +27,8 @@ builder check.
   change, read nothing of the conversation that produced it; the spec author
   who writes a trivial, small or medium plan by this definition already has that
   conversation.
-- `pod.yaml`: the code repos, their pins and their `depends` order.
+- `pod.yaml`: the code repos, their pins, their `depends` order and the
+  project's placement.
 - The code in the repos the spec names, at their pins: enough to name the
   files, the signatures and each repo's patterns.
 - For each id under the spec's `supersedes`, the tests in `tests/` that
@@ -99,9 +100,13 @@ builder check.
    5. Tasks, each with `role`, `repo`, `after`, `runs` (local or mesh),
       `needs` (an environment class, or any), `serves`, `touches`,
       `consumes`, `produces`, `steps` and `done when`. Each build task
-      entry has `- risk: <at risk|small>: <reason>`. A task a planning
-      instruction governs follows it in its `runs`, `needs` and `after`,
-      and in how the tasks are split and run together.
+      entry has `- risk: <at risk|small>: <reason>`. Each task takes its
+      `runs` and `needs` from its role's entry in the placement
+      (`pod.yaml`, `PROCESS.md §1`): `local` gives `runs: local` and
+      `needs: any`; a class gives `runs: mesh` and `needs: <class>`. A
+      planning instruction that governs the task wins, as `PROCESS.md §11`
+      rules: the task follows it in its `runs`, `needs` and `after`, and in
+      how the tasks are split and run together.
 
       A medium or large plan has one doc task exactly when a requirement
       is user-visible; a trivial or small plan has none, and its build
@@ -110,9 +115,9 @@ builder check.
       the project, or what they see when they do. The doc task,
       `role: doc`, comes after every build task, and the whole-change
       review comes after it. Its `serves:` names the user-visible
-      requirements, its `touches:` the user docs, and it runs `local`, like
-      a build task. A doc task is done once it has reported; its docs
-      close with the whole-change review.
+      requirements, its `touches:` the user docs, and its `runs` and
+      `needs` come from the placement, like any task. A doc task is done
+      once it has reported; its docs close with the whole-change review.
    6. Test tasks: first, except in a trivial change, the risk table, and
       for a medium or large change the expensive-runs table (step 3). A
       small or trivial change then has one test task (`PROCESS.md §6`, "One
@@ -240,7 +245,8 @@ builder check.
      test shard runs, or the rule the lead follows to split them at
      dispatch. Between them, a verify's shards run everything verify must
      give a result for.
-   - Build shards run `local` (`PROCESS.md §11`).
+   - Each shard takes its `runs` and `needs` from the placement, like any
+     task, unless a planning instruction governs it.
 7. Sort each question about the spec, under `## Questions for the spec`, as
    one of:
    - (a) answered: the spec answers it; cite the clause.

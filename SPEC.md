@@ -39,6 +39,12 @@
 3. Pod roles are held by mesh agents, local or remote. Roles are independent:
    a test agent writes neither code nor specs. Test agents will often sit on a
    remote machine, since tests are heavy.
+
+   > Note (change project-role-placement, swe-pod-process@9): pod roles are
+   > not node roles. A mesh task names its pod role
+   > (`pod_role: swe.<role>`), and a node of the environment class the
+   > project's placement names runs it as that role, whatever its own setup
+   > lists.
 4. The process is spec, plan, build, verify, integrate. The plan covers all
    downstream work and its dependencies. Verify tests against the spec and
    runs the quality checks the spec declares (decision 9). Integrate updates
@@ -73,7 +79,7 @@
 | **Task** | One plan entry, done by one agent in one role, with a brief, a result and a done-when. |
 | **Commit set** | One commit per affected code repo plus the Project Space commit. What verify runs against. |
 | **Code branch** | `change/<id>` in a code repo: one per spec in each code repo the spec names, shared by every agent of that change. The Project Space has no branches. |
-| **Pod role** | spec, plan, lead, build, test, review (§6), and doc since `swe-pod-process@6` (change `add-tech-writer-role`). On the mesh, the role `swe.<role>`. |
+| **Pod role** | spec, plan, lead, build, test, review (§6), and doc since `swe-pod-process@6` (change `add-tech-writer-role`). On the mesh, the role `swe.<role>`, which the task names in `pod_role:` and no node holds (change project-role-placement, swe-pod-process@9). |
 | **Lead** | The pod role that dispatches tasks, keeps the ledger, makes rulings and writes the change's records. |
 | **Librarian** | A memory space's only writer, which checks each record's header profile, references and id before filing it. On a mesh, a role one node holds; without a mesh, the session runs it from the Agent Mesh product. One librarian may manage several spaces. |
 | **Quality check** | A requirement in a spec's Quality section naming a tool, how it is run, and what passing means. |
@@ -731,6 +737,18 @@ Return the failing output. Do not edit tests or code.
   fence and the budget policy bind every pod agent, and heavy checks run under
   them like any solver run.
 
+> Note (change project-role-placement, swe-pod-process@9): the project's
+> placement in `pod.yaml` sets where each pod role runs, local or an environment class,
+> and each plan task takes its `runs` and `needs` from it unless a planning
+> instruction governs it. A mesh task goes to its class, `to:
+> class:<class>`, and names its role and project (`pod_role:`, `project:`);
+> one node of that class claims it, whatever roles its own setup lists. The
+> git grant follows the task's `pod_role`, never a node's roles. The lead
+> dispatches to a class only with a live node of it registered, and reports
+> a mesh task unclaimed past the project's claim bound, or held by a node
+> that has stopped, and resends it only on the human's word, the first copy
+> withdrawn (PROCESS.md §11).
+
 > Note (direct edit `mesh-build-grant`, `swe-pod-process@7`, made on the
 > operator's word outside the pod, with no spec, 2026-12-01): build and doc
 > tasks may run on the mesh. A mesh task for either carries a git grant,
@@ -1260,6 +1278,11 @@ agent runs it as a fresh agent briefed only with the deliverables.
   > Note (change `add-tech-writer-role`, `swe-pod-process@6`): and
   > `swe.doc`, the tech writer, beside `swe.review`. Registration only
   > (add-tech-writer-role/R10).
+
+  > Note (change project-role-placement, swe-pod-process@9): no node
+  > registers a pod role. Nodes hold only non-project roles; a pod task
+  > names its role in `pod_role:`, and any node of the class the placement
+  > names may run it.
 - M2. Mounting and loading a Project Space: the operator mounts it by hand as
   a submodule under `spaces/`; nodes clone it on first need; a session loads
   it with "load <project>", or a task loads it through its `project` field.

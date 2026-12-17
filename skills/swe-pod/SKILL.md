@@ -430,6 +430,10 @@ commands.
    runs again at the current commit set, as 1.7 says.
 3. As the lead, write the brief for each ready task and dispatch it, the
    next task first, with its ledger line, as the lead's definition says.
+   Each task runs where its plan entry's `runs` and `needs` say, which come
+   from the project's placement in `pod.yaml` (`PROCESS.md §4`); a mesh task
+   goes to its environment class, naming its pod role, and only with a live
+   node of that class registered (`PROCESS.md §11`).
    Its fences hold: an agent-class or live-class run the plan does not
    list, or one past twice the plan's estimate, waits for the operator's
    word (`PROCESS.md §11`).
@@ -542,12 +546,32 @@ checkout whose `space.yaml` says `kind: project`, or one is loaded.
    each code clone as `--repo`, and read your own loaded guidance for any
    rule that still forbids what the grant allows, as the `swe-lead`
    definition's "Access" says.
-5. **Survey the standards.** In the new checkout, look for the project's
+5. **Set the placement.** A new space's `pod.yaml` has no `placement:`
+   line, so every pod role runs local. When the human says where roles run
+   ("build and test on linux-server"), add the placement as a block, one
+   role per line, so that a refusal's line names the entry:
+
+   ```yaml
+   placement:
+     spec: local
+     plan: local
+     lead: local
+     build: linux-server
+     test: linux-server
+     review: local
+     doc: local
+   ```
+
+   and, if they name one, `claim_bound_s: <s>` (2700 s when absent), naming
+   environment classes only, never a machine (`PROCESS.md §1`). Before
+   filing it, check each class for a live node as the `swe-lead`
+   definition's "Placement" says, then file it through the librarian.
+6. **Survey the standards.** In the new checkout, look for the project's
    coding, test and other standards and write `standards.md`, as the
    `swe-lead` definition's "Standards" says (`PROCESS.md §12`): found ones
    by reference or verbatim, a default such as PEP 8 offered where none is
    found, and filed through the librarian.
-6. **Report** the full path of the checkout and its remote; the access
+7. **Report** the full path of the checkout and its remote; the access
    check, READY or each MISSING line with its fix; and the standards in one
    line each, or that none were found. When a pod was asked for, continue
    in that checkout: the spec author starts there (`PROCESS.md §3`).

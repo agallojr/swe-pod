@@ -15,7 +15,10 @@ line records a size the operator names; plan skimmed records the operator's
 skim of a large change's plan. A spec round line records a round of a
 relayed spec (PROCESS.md §3); it is not a dispatch line. A ruling on the
 findings still open at a task's cap begins Ruling: T<n> open findings, the
-form that closes them in STATUS.md. Delete this comment in a real ledger.
+form that closes them in STATUS.md. A mesh dispatch the lead holds for want
+of a live node of its class, and a mesh task withdrawn on the human's word,
+each get their line; a withdrawn task's resend follows as an ordinary
+dispatch line (PROCESS.md section 11). Delete this comment in a real ledger.
 -->
 
 ```
@@ -40,6 +43,9 @@ form that closes them in STATUS.md. Delete this comment in a real ledger.
 <YYYY-MM-DDTHH:MMZ> approval reopened for <Rn>[, <Rm>]; held T<a>[, T<b>]
 <YYYY-MM-DDTHH:MMZ> ask: <handle> before T<n>: <run>; <unlisted|past twice the estimate>; spent <s> s, <USD> USD of <s> s, <USD> USD estimated
 <YYYY-MM-DDTHH:MMZ> T<n> not dispatched: <run>; past twice the estimate, no operator present
+<YYYY-MM-DDTHH:MMZ> T<n> not dispatched: no live <class> node
+<YYYY-MM-DDTHH:MMZ> T<n> withdrawn: unclaimed after <age> s, bound <bound> s; on <handle>'s word
+<YYYY-MM-DDTHH:MMZ> T<n> withdrawn: its node stopped while <state>; on <handle>'s word
 <YYYY-MM-DDTHH:MMZ> Ruling: <what>; <why>; <cost if wrong>
                   <continuation of the line above, indented 18 spaces>
 <YYYY-MM-DDTHH:MMZ> Ruling: T<n> open findings <what>; <why>; <cost if wrong>
