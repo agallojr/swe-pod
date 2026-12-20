@@ -4,10 +4,11 @@ diff: <repo> <sha7>..<sha7>
 verdict: pass|fix
 ---
 <!--
-Record: changes/<id>/tasks/T<n>-review.md. The whole-change review uses this
-format under its own task number. Write one diff: line per range, one for
-each repo reviewed. verdict is fix while any Critical or Important finding is
-open. Replace every <placeholder>, then delete these comments.
+Record: changes/<id>/tasks/T<n>-review.md (PROCESS.md §7). The
+whole-change review uses this form under its own task number, one diff:
+line per repo. verdict is fix while any Critical or Important finding is
+open. In a light change, report Critical and Important only. Replace every
+<placeholder>, then delete these comments.
 -->
 
 ## Spec compliance
@@ -18,10 +19,9 @@ open. Replace every <placeholder>, then delete these comments.
 ## Quality
 - structure: <notes>
 - error handling: <notes>
-- tests: <whether the tests check real behavior>
-- test suggestions: <for each T<n>.TS<k>, whether the unit tests cover its
-  for-the-reviewer part>
+- tests: <whether they check real behavior, and whether each scenario with
+  no blind test is exercised by a builder's test>
 
 ## Findings
-<!-- One line per finding, most severe first; or None. -->
+<!-- One line per finding, most severe first; or none. -->
 - <Critical|Important|Minor> <repo>/<path>:<line> <text>

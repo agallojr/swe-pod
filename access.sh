@@ -1,6 +1,6 @@
 #!/bin/sh
 # access.sh: check, on this machine, the access a SWE Pod needs to a Project
-# Space and its code repos (PROCESS.md §12, "Access").
+# Space and its code repos (PROCESS.md §11, "Access").
 #
 # Always probes read access to the space's remote and to each code repo in
 # its pod.yaml. --write-space adds a write probe of the space's remote (the

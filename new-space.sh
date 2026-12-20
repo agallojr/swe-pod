@@ -2,8 +2,10 @@
 # new-space.sh: set up the Project Space of a SWE Pod project.
 #
 # Makes the space's remote (a private GitHub repo by default, or a local
-# bare repo), seeds it from templates/space/ with PROCESS.md and a filled-in
-# space.yaml and pod.yaml, makes the seed commit and pushes it. On a mesh
+# bare repo), seeds it from templates/space/ with a filled-in space.yaml and
+# pod.yaml, makes the seed commit and pushes it. The space keeps no copy of
+# PROCESS.md and pins no version: every space follows the installed swe-pod.
+# On a mesh
 # node it then mounts the space in the bus (submodule and spaces.yaml, one
 # commit, pushed); otherwise it clones it beside the first code repo. It
 # adds the space and code checkouts to agent-mesh's git-gate allowlist when
@@ -42,8 +44,8 @@ Usage: new-space.sh --name <name> --repo <path> [--repo <path> ...]
 
   --name        the project: proj:<name>, lowercase letters, digits, hyphens
   --repo        a local clone of a code repo, with origin set; repeatable.
-                Its key in pod.yaml is the repo's name on origin, its pin
-                the tip of origin's default branch
+                Its key in pod.yaml is the repo's name on origin; its
+                branch: is origin's default branch when that is not main
   --depends     merge order: "fvm:qutil" merges qutil before fvm; repeatable
   --title       one line on what the project builds (default: the name)
   --owner       the accountable human handle (default: your gh login)
@@ -138,11 +140,8 @@ n_set=0
 [ "$use_local" = no ] || n_set=$((n_set + 1))
 [ "$n_set" -le 1 ] || die "give at most one of --github, --remote, --local"
 
-PROCESS_V=$(grep -o -m 1 'swe-pod-process@[0-9][0-9]*' "$POD/PROCESS.md") ||
-  die "no swe-pod-process@<n> version in $POD/PROCESS.md"
-
-# Each code repo: its key, local path, origin URL and pin, one line each,
-# tab-separated.
+# Each code repo: its key, local path, origin URL and default branch, one
+# line each, tab-separated.
 TAB=$(printf '\t')
 rows=
 keys=
@@ -167,16 +166,18 @@ for r in $repos; do
   case $k in ''|*[!A-Za-z0-9._-]*) die "--repo $r: cannot name it from $url" ;; esac
   case " $keys " in *" $k "*) die "two code repos named $k" ;; esac
   keys="$keys $k"
-  git -C "$r" fetch -q origin 2>/dev/null ||
-    say "note: could not fetch $k; its pin is the last fetched tip"
   br=$(git -C "$r" symbolic-ref -q --short refs/remotes/origin/HEAD) || br=
-  pin=
-  for ref in $br origin/main origin/master; do
-    pin=$(git -C "$r" rev-parse -q --verify "$ref^{commit}") && break
-    pin=
-  done
-  [ -n "$pin" ] || die "--repo $r: no default branch on origin to pin"
-  rows=$rows$k$TAB$r$TAB$url$TAB$pin$NL
+  br=${br#origin/}
+  if [ -z "$br" ]; then
+    for b in main master; do
+      if git -C "$r" rev-parse -q --verify "refs/remotes/origin/$b" \
+        >/dev/null; then
+        br=$b; break
+      fi
+    done
+  fi
+  [ -n "$br" ] || die "--repo $r: no default branch on origin"
+  rows=$rows$k$TAB$r$TAB$url$TAB$br$NL
   [ -n "$first" ] || first=$r
   IFS=$NL
 done
@@ -301,10 +302,9 @@ if [ -n "$bus" ]; then
 else
   say "  checkout:   $path"
 fi
-say "  process:    $PROCESS_V"
 say "  code repos:"
-printf '%s' "$rows" | while IFS=$TAB read -r k r u p; do
-  say "    $k  $u  pin $(printf '%s' "$p" | cut -c 1-12)  ($r)"
+printf '%s' "$rows" | while IFS=$TAB read -r k r u b; do
+  say "    $k  $u  branch $b  ($r)"
 done
 say "  merge order: ${order:-none}"
 if [ ! -f "$ALLOW" ]; then
@@ -339,7 +339,6 @@ if [ "$seeded" = no ]; then
   quiet git init -q "$s"
   quiet git -C "$s" symbolic-ref HEAD refs/heads/main
   cp -R "$POD/templates/space/." "$s/"
-  cp "$POD/PROCESS.md" "$s/PROCESS.md"
   N=$(esc "$name")
   T=$(esc "$title")
   O=$(esc "$owner")
@@ -356,18 +355,19 @@ if [ "$seeded" = no ]; then
   {
     say "pod: 1"
     say "project: $name"
-    say "process: $PROCESS_V"
     say "repos:"
-    printf '%s' "$rows" | while IFS=$TAB read -r k r u p; do
-      say "  $k: {remote: \"$u\", pin: \"$p\"}"
+    printf '%s' "$rows" | while IFS=$TAB read -r k r u b; do
+      if [ "$b" = main ]; then
+        say "  $k: {remote: \"$u\"}"
+      else
+        say "  $k: {remote: \"$u\", branch: $b}"
+      fi
     done
     if [ -n "$order" ]; then
       say "depends: {$depends}    # merge order: $order"
     else
       say "depends: {}"
     fi
-    printf '%s   %s\n' "gates: {spec: human, plan: human-skim, merge: human}" \
-      "# a large change's gates"
   } > "$s/pod.yaml"
   quiet git -C "$s" add -A
   quiet git -C "$s" commit -q -m "Start the Project Space"

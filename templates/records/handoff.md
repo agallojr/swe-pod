@@ -5,16 +5,16 @@
 
 <!--
 Record: handoffs/<YYYYMMDDTHHMMZ>-<change id>.md, written at a stage
-boundary. Mark done only what has evidence. The receiver re-runs the latest
-verify before building on what it inherits. Replace every <placeholder>, then
-delete these comments.
+boundary (PROCESS.md §12). Mark done only what has evidence. The receiver
+reruns the latest verify before building on it. Replace every
+<placeholder>, then delete this comment.
 -->
 
 ## State
-- change state: <proposed|approved|planned|building|verified|integrated|abandoned>
+- change state: <proposed|approved|building|verified>
 - done, with evidence: <task or result>: <evidence id, sha7 or space path>
-- branches: <repo> change/<id> at <sha7>[, <repo> change/<id> at <sha7>]
-- latest evidence: ev-<YYYYMMDDTHHMMZ>, <green|red>
+- branches: <repo> change/<id> at <sha7>[, ...]
+- latest evidence: ev-<YYYYMMDDTHHMMZ>, <green|not green>
 
 ## Half-done
 - T<n>: <what exists, at which sha7, and what remains>
@@ -22,6 +22,5 @@ delete these comments.
 ## Open questions
 - <question>: <who can answer it>
 
-## Next command
-<the latest verify to re-run, then the one command or request that continues
-the work>
+## Next step
+<the verify to rerun, then the one request that continues the work>

@@ -1,5 +1,9 @@
 # SWE Pod — specification
 
+**Note.** This file describes the process as built in October 2026.
+`PROCESS.md` is now the source of truth; where the two differ, `PROCESS.md`
+wins.
+
 > Base spec of the SWE Pod product. Approved as change `build-swe-pod` in the
 > `proj:swe-pod` Project Space (`agallojr/swe-pod-space`); later changes
 > update this file when they integrate.

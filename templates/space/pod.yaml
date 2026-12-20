@@ -1,17 +1,14 @@
 pod: 1
 project: <project>                 # the <name> of proj:<name> in space.yaml
-process: swe-pod-process@10         # pinned PROCESS.md version
-repos:                             # one line per code repo of the project
-  <repo-a>: {remote: "<url>", pin: "<sha>"}
-  <repo-b>: {remote: "<url>", pin: "<sha>"}
+repos:                             # one per code repo; branch: only when not main
+  <repo-a>: {remote: "<url>"}
+  <repo-b>: {remote: "<url>", branch: <default branch>}
 depends: {<repo-b>: [<repo-a>]}    # merge order: <repo-a> before <repo-b>
-gates: {spec: human, plan: human-skim, merge: human}   # a large change's gates
-placement:                         # local or an environment class, one role per line
-  spec: local
-  plan: local
-  lead: local
-  build: local
-  test: local
-  review: local
-  doc: local
-claim_bound_s: 2700                # s a mesh task may stay unclaimed before the lead reports it
+# Mesh only (MESH.md section 1); leave both out without a mesh. placement:
+# gives each role local or an environment class, one role per line; a role
+# with no entry runs local. claim_bound_s: is the time in s a mesh task may
+# stay unclaimed before the lead reports it (2700 when absent).
+# placement:
+#   build: local
+#   test: linux-server
+# claim_bound_s: 2700
