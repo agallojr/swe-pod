@@ -54,9 +54,9 @@ claim_bound_s: 2700    # s a mesh task may stay unclaimed before the lead report
   Never move the swe-pod checkout yourself.
   ```
 
-  A node's scan moves swe-pod to origin's tip, or to the bus's pin on a
-  node that tracks pins; a BLOCKED on such a node means the pin needs a
-  bump, on the human's word.
+  A node's scan keeps swe-pod on `main` at origin's tip, so a BLOCKED
+  means that node's checkout is detached, dirty or behind: a matter for
+  the human on that node.
 
   The executor of a task with a `pod_role:` runs on Opus (`PROCESS.md` §3),
   whatever model the node's other executors use.
