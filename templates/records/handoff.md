@@ -4,10 +4,8 @@
 - to: <handle>/<role>
 
 <!--
-Record: handoffs/<YYYYMMDDTHHMMZ>-<change id>.md, written at a stage
-boundary (PROCESS.md §12). Mark done only what has evidence. The receiver
-reruns the latest verify before building on it. Replace every
-<placeholder>, then delete this comment.
+Record: handoffs/<YYYYMMDDTHHMMZ>-<change id>.md (PROCESS.md §12,
+"Handoff"). Replace every <placeholder>, then delete this comment.
 -->
 
 ## State

@@ -6,11 +6,8 @@
 - repo: <repo>[, <repo>]
 
 <!--
-Record: changes/<id>/tasks/T<n>-brief.md, for the doc task of a full change
-with a user-visible requirement (PROCESS.md §6, "Writer"). The writer works
-from the spec and the code at the branch head, never the builders' reports,
-so this brief gives paths and heads and nothing of the build. Replace every
-<placeholder>, then delete these comments.
+Record: changes/<id>/tasks/T<n>-brief.md, for a doc task (PROCESS.md §6,
+"Writer"). Replace every <placeholder>, then delete these comments.
 -->
 
 ## Task
@@ -18,7 +15,7 @@ so this brief gives paths and heads and nothing of the build. Replace every
 
 ## Inputs
 - spec: changes/<id>/spec.md
-- <repo>: branch change/<id> at <sha7>
+- <repo>: change/<id> at <sha7>, in the worktree your prompt gives
 - user-visible requirements: <R<n>, ...>, each with its text from the spec
 
 ## Standards

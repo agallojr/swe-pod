@@ -7,8 +7,7 @@ verdict: pass|fix
 Record: changes/<id>/tasks/T<n>-review.md (PROCESS.md §7). The
 whole-change review uses this form under its own task number, one diff:
 line per repo. verdict is fix while any Critical or Important finding is
-open. In a light change, report Critical and Important only. Replace every
-<placeholder>, then delete these comments.
+open. Replace every <placeholder>, then delete these comments.
 -->
 
 ## Spec compliance

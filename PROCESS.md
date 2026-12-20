@@ -12,8 +12,6 @@ addresses. The human needs no command (§13).
 - Role definitions cite this file as `PROCESS.md §<n>`. Record formats are
   the templates in `templates/records/<kind>.md`; write every record from
   its template.
-- Name a machine only by its environment class (`macos-laptop`,
-  `linux-server`, `hpc-login`), never by hostname.
 
 ## 1 Shape of a project
 
@@ -37,7 +35,7 @@ pod: 1
 project: fvm-vqls
 repos:
   qutil: {remote: "<url>"}
-  fvm:   {remote: "<url>", branch: main}
+  fvm:   {remote: "<url>", branch: develop}
 depends: {fvm: [qutil]}      # merge order: qutil before fvm
 placement:                   # optional; see MESH.md. Absent: every role local
   test: linux-server
@@ -46,11 +44,7 @@ placement:                   # optional; see MESH.md. Absent: every role local
 - `repos:` names each code repo's remote and, when it is not `main`, its
   default branch.
 - `depends:` is the merge order (§10).
-- `placement:` says where pod roles run on a mesh (`MESH.md`). With no
-  mesh, leave it out.
-- Older spaces may carry `process:`, `pin:`, `gates:` or `claim_bound_s:`
-  lines. Ignore `process:`, `pin:` and `gates:`; `claim_bound_s:` is read
-  by `MESH.md`.
+- Ignore the `process:`, `pin:` or `gates:` lines of older spaces.
 
 ### Branches
 
@@ -73,6 +67,9 @@ placement:                   # optional; see MESH.md. Absent: every role local
   word (§10).
 - A repo the spec does not name gets no branch; verify uses the head of its
   default branch.
+- Every `git add`, `commit` and `push` is `git -C <absolute path>`, with no
+  `cd`, `~`, `$VAR` or `$(...)`; a message with `;`, `|`, `&` or a newline
+  goes by `-F <file>`.
 
 ## 2 Only when asked
 
@@ -97,9 +94,9 @@ calls and the human confirms it.
 
 - No agent changes a size. An agent that sees a change outgrow it says so
   in one line to the lead, who tells the human. On the human's word the
-  spec's size line is amended, the ledger records
-  `size <old> -> <new> by <handle>`, the steps the new size adds are made
-  from there, and work already done stands.
+  lead amends the spec's size line and records
+  `size <old> -> <new> by <handle>`; the new size's steps are made from
+  there, and work done stands.
 - A spike never merges. Its output is a write-up in `notes/`; keeping any
   of it is a new change with its own spec.
 - A change that needs "and also" is two changes.
@@ -117,12 +114,16 @@ role runs on Opus.
 |---|---|---|---|---|
 | spec | spec author, with the human | `spec.md` | every requirement has a scenario | human approves; approval is the go |
 | plan | full only: planner | `plan.md` | every requirement traces to a task, every at-risk requirement to a test | human skims only if they asked to |
-| build | builders | code and unit tests on `change/<id>` | each task's done-when holds and its review closes | none |
+| build | builders | code and unit tests on `change/<id>` | every build task is done (below) | none |
 | verify | reviewer (light) or test agent (full) | evidence | the latest evidence is green (§8) and no Critical or Important finding is open | none |
 | integrate | lead, with the human | merge, final report, archive | merged in `depends` order | human merges |
 
 - Lead: dispatch nothing for a spec with no `approved:` line. Given "go" on
   one, say: `Not dispatched: the spec at changes/<id>/spec.md awaits approval.`
+- A build task's done-when is its commands and their expected output only.
+  The task is done once it has reported and its commits check out, and, if
+  at risk, its `Review of T<n>` has closed. The whole-change review's
+  findings on it come back as a fix round.
 - A change's state is read from its records, never set by hand:
 
 | State | Read from |
@@ -163,8 +164,9 @@ Write `changes/<id>/spec.md` from the spec template; the id is verb-led
 kebab-case (`add-vqls-backend`).
 
 - Title `# <id>: <the intent in one sentence>`. Header lines `- size:`,
-  `- owner:`, `- repos: [...]`, `- supersedes: []`; later `- approved:`,
-  `- integrated:` or `- abandoned:`, each with handle and UTC time.
+  `- owner:`, `- repos: [...]`, `- supersedes: []`; later
+  `- approved: <handle> <UTC>`, `- integrated: <handle> <UTC>` or
+  `- abandoned: <handle> <UTC> <reason>`.
 - Sections: Why; Scope (In, Out); Requirements; Quality; Planning
   instructions (only if the human gave any); Approaches; Open calls. A light
   spec keeps Why, Requirements and Open calls, and the rest only when they
@@ -188,7 +190,8 @@ The solver SHALL accept VQLS as its linear-solver backend.
   only the happy path. Every number carries its unit, tolerance and the
   convention it depends on.
 - Mark a requirement `- risk: at risk: <reason>` when a fault in it would be
-  costly or show only late. Unmarked means small.
+  costly or show only late, else `- risk: low`; no risk line also means
+  low. Only a value beginning `at risk` is at risk.
 - Ids are local (`R1`, `R1.S1`) and qualified outside the spec
   (`add-vqls-backend/R1.S1`). Requirements of integrated specs this change
   alters go under `supersedes`.
@@ -231,8 +234,7 @@ longer than the code it describes has written the code instead.
   - serves: [R1]
   - risk: at risk: a wrong solve shows only in the converged solution
   - touches: qutil/linsolve/vqls.py, qutil/tests/test_vqls.py
-  - done when: qutil/tests/test_vqls.py passes at the branch head, and the
-    review that covers it has no Critical or Important finding
+  - done when: `pytest qutil/tests/test_vqls.py` passes at the branch head
   ```
 
   A build task is the smallest unit a reviewer could reject while
@@ -245,12 +247,11 @@ longer than the code it describes has written the code instead.
   project. The integrate task last.
 - Test map: one row per scenario, `| Scenario | Test | Class | Expected (s) | Keep |`.
   A scenario checked by a build task's done-when has Test `T<n> done-when`.
-- Agent-class and live-class runs (§8) each get a row with caps and wall
-  time in s, plus spend in USD where it can be known.
+  A light change's blind-test brief (`test-brief.md`) holds a `## Test map`
+  with these columns, and its Keep decides which blind tests are kept.
 - Self-review: every requirement maps to a task and every scenario to a
   test; no step says "TBD" or "add tests"; names and types agree across
-  tasks; every planning instruction is honored. The human skims the plan
-  before the go only when they asked to.
+  tasks; every planning instruction is honored.
 
 ## 6 Build
 
@@ -262,7 +263,18 @@ bears on it, the base commit by sha, and where the result goes. An agent
 reads its brief, its role definition and the code, and opens the spec or
 this file only for a question the brief leaves open. In a light change the
 one brief is the plan: it holds the done-when and the checks verify will
-run.
+run. At the dispatch of a local task that writes or runs code (build, doc,
+test, a review that verifies), give it a detached worktree of its own from
+a fresh `origin/change/<id>`, at `<pods folder>/<id>-T<n>`, a folder on the
+node's git-gate allowlist for pod checkouts (`~/proj/src/pods` where
+agent-mesh set the node up; check with
+`access.sh --space <checkout> --write-code --repo <worktree>`). The task
+works and commits only there and pushes `HEAD:refs/heads/change/<id>`; a
+verifier's base run checks out the base there, detached. No task switches
+the branch of the operator's clone or writes files in it. The brief says to
+run the suite against the worktree and check the package imports from it
+(print its `__file__`): a venv in the main clone with an editable install
+imports the main clone's code.
 
 **Builder.**
 
@@ -273,9 +285,10 @@ run.
   unit suite, a done-when check is one command with expected output, red at
   base and green at the head.
 - Commit only your task's files, by path, to `change/<id>`, with trailers
-  `Change: <id>` and `Task: T<n>`. Rebase on the branch before pushing. A
-  rebase conflict means the plan's independence claim was wrong: stop and
-  report BLOCKED.
+  `Change: <id>` and `Task: T<n>`. Before pushing, rebase only your own
+  unpushed commits onto `origin/change/<id>`; never rebase a pushed
+  commit. A rebase conflict means the plan's independence claim was wrong:
+  stop and report BLOCKED.
 - Never edit a project-level test or the spec. If you believe one is
   wrong, report DONE_WITH_CONCERNS with
   `Disputed test: <test>; spec clause: <clause>`.
@@ -285,9 +298,8 @@ run.
   at risk, the input and the failure you expect, with no value the code
   computed. The lead sends it to the test agent only when it covers a risk
   no planned test covers, and otherwise to the reviewer.
-- Report from the report template at `changes/<id>/tasks/T<n>-report.md`:
-  what you did, files, red and green output, concerns, and a status of
-  DONE, DONE_WITH_CONCERNS, BLOCKED or NEEDS_CONTEXT.
+- Report from the report template at `changes/<id>/tasks/T<n>-report.md`,
+  with a status of DONE, DONE_WITH_CONCERNS, BLOCKED or NEEDS_CONTEXT.
 
 **Lead.** A report is a claim; commits and output are evidence. Check the
 commits exist and the output is there, then record
@@ -323,13 +335,15 @@ Write `changes/<id>/tasks/T<n>-review.md` from the review template.
 **Fix loop.** Only Critical and Important findings start a fix round, and a
 round carries only those. Each round goes to a fresh agent of the same
 role, briefed with the findings, and ends with a review of the fix diff
-only. The cap is 2 rounds for light and 3 for full. Lead: record
-`T<n> fix round <r>/<cap>: <a> addressed, <o> open, <sha7>..<sha7>`. At the
-cap, stop and rule on each open finding (§12). A task that needs more
-rounds than its cap means the spec was not understood: go back to the spec.
-Minor findings in a full change are fixed in one batch with the
-whole-change fix round when there is one, and otherwise parked by one
-ruling.
+only; in a light change that reviewer also runs verify at the new heads,
+its brief holding the `## Verify` section. The cap is the size's (§3).
+Lead: record `T<n> fix round <r>/<cap>: <a> addressed, <o> open, <sha7>..<sha7>`.
+At the cap, take each open Critical or Important finding to the human:
+another round, park it on their word (§12), or back to the spec, since
+needing more rounds than the cap means the spec was not understood. Never
+park one yourself; with no operator present the task is held. Minor
+findings in a full change are fixed in one batch with the whole-change fix
+round when there is one, else parked by one ruling.
 
 ## 8 Tests and verify
 
@@ -337,15 +351,15 @@ ruling.
 
 Blind project-level tests, written by a test agent from the spec alone,
 are for one kind of requirement: one marked at risk whose expected result
-is a number or a physical behavior that can be derived without the code,
-such as an analytic or manufactured solution, a published reference value,
-a conservation law or a convergence order.
+can be derived without the code. That is a number or a physical behavior
+(an analytic or manufactured solution, a published reference value, a
+conservation law, a convergence order), or the observable behavior of a
+script or program on fixed inputs (exit status, output, files written).
 
-Everything else gets no blind test: wording, documents, configuration,
-process rules, plumbing and orchestration. Those are covered by the
-builder's unit tests, which the reviewer checks against the scenarios, and
-by verify rerunning them. Never write a test that checks the wording of a
-document or a rule; it breaks on every rewording and finds no fault.
+Everything else gets no blind test: it is covered by the builder's unit
+tests, which the reviewer checks against the scenarios, and by verify
+rerunning them. Never write a test that checks the wording of a document or
+a rule; it breaks on every rewording and finds no fault.
 
 **Test agent writing blind tests.** Read the spec, the interface contract
 and the standards; never implementation bodies, diffs or builder reports.
@@ -371,14 +385,14 @@ interactive session or a running node. A test with no `class:` is live.
 
 - Plan an agent-class or live-class test only to reproduce a reported
   defect and confirm its fix, or where no script-class check can show the
-  behavior. These harnesses are fragile (model safeguard stops, rate
-  limits, trust dialogs); prefer a script check whenever one can show it.
-- The plan, or a light change's brief, lists each such run with its caps
-  and expected wall time in s. The lead asks the operator before any run
-  not listed, or one that would pass twice its estimate, and records
-  `ask: <handle> before T<n>: <run>; <reason>`. The solver fence and budget
-  policy of the operator's guidance bind every run; a check over 60 s by its
-  own expected time is heavy.
+  behavior. These harnesses are fragile; prefer a script check whenever
+  one can show it.
+- The plan, or a light change's brief, lists each such run with its caps,
+  expected wall time in s and spend in USD where known. The lead asks the
+  operator before any run not listed, or one that would pass twice its
+  estimate, and records `ask: <handle> before T<n>: <run>; <reason>`. The
+  solver fence and budget policy of the operator's guidance bind every
+  run; a check over 60 s by its own expected time is heavy.
 - A run that starts an agent session and has not reached the test's first
   step 120 s after launch is aborted as `harness-error`. After a second
   harness error in one task, stop and report BLOCKED.
@@ -392,14 +406,19 @@ names:
 - the change's blind tests and the done-when checks the brief or test map
   names;
 - the regression tests the selection picks (below);
-- each affected repo's unit suite;
+- each affected repo's unit suite, at the heads and at the base, the
+  base being `git merge-base origin/<default> <head>` (the go line's sha
+  until §10 step 1 merges the default branch in). A base run is reused
+  while that base is unchanged: `at_base_from:` names the record whose
+  base run is used, or `this`;
 - every check in the spec's Quality section.
 
 Write `changes/<id>/evidence/<YYYYMMDDTHHMMZ>.md` from the evidence
-template: the commit set (each repo's sha and the space commit), the
-environment class, `wall_time_s`, and a result for every scenario, unit
-suite, quality check and regression test. Failure summaries go in the body;
-logs only as pointers, never machine paths.
+template, named by the UTC minute the run starts, or the next free minute
+if that file exists; the latest evidence is the newest id. It gives the
+commit set and a result for every scenario, unit suite, quality check and
+regression test. Failure summaries go in the body; logs only as pointers,
+never machine paths.
 
 **Selection.** By default verify is targeted: it runs each script-class
 regression test whose `deliverables` the change's diff touches, and each
@@ -408,9 +427,11 @@ operator's word. Record `selection: targeted|full` and `touched:`.
 
 **Results and the green rule.** A result is `pass`, `fail`,
 `not-run (cap <n> s)`, `harness-error`, `not-selected` or
-`superseded by <scenario>`. The evidence is green when every result is a
-pass, except a regression test that targeted selection did not pick, or one
-the spec supersedes whose replacement passed in the same record.
+`superseded by <scenario>`. A unit suite is `pass` when no test that passed
+at the base fails at the head; a test failing at both is listed under
+`at_base_fail` and bars nothing. The evidence is green when every result is
+a pass, except a regression test that targeted selection did not pick, or
+one the spec supersedes whose replacement passed in the same record.
 
 **Routing a failure.** Lead:
 
@@ -422,29 +443,36 @@ the spec supersedes whose replacement passed in the same record.
 | spec ambiguous or wrong | the human, as a proposed spec edit |
 | flaky, environmental, harness error | the test agent, debugging per §12 |
 
+In a light change, a failure for the test agent goes to a fresh one,
+dispatched for that failure alone.
+
 ## 9 Running pod members
 
 Dispatch every task from its brief. Record each dispatch as
 `dispatch T<n> -> <role> (local, <env class>)[, base <repo> <sha7>]`.
 
 - **Ordering.** Dispatch a task once every task in its `after` list is
-  done, its review included, so independent tasks run in parallel.
-- **Local subagent.** Start a fresh subagent of type `swe-<role>`, its
-  prompt holding the brief's space-relative path and the checkout paths.
-  It writes its outputs at their final space-relative paths.
-- **Visible sessions.** In the CodeAgentSwarm app (CAS: its `check_active`
+  done (§4), so independent tasks run in parallel.
+- **Local subagent.** Start a fresh background subagent of type
+  `swe-<role>`, its prompt holding the brief's space-relative path and the
+  checkout paths. It writes its outputs at their final space-relative paths.
+- **Visible sessions.** Only where the operator's guidance asks for tabs on
+  this node and the CodeAgentSwarm app is active (CAS: its `check_active`
   returns `active: true`), each member runs as a visible session instead,
   one tab per task, opened with `spawn_session` after its dispatch line is
-  filed, titled `[swe.<role>] <id> T<n>`, on Opus, with the role
-  definition, the brief's path and the checkout paths in its prompt; the
-  member keeps that title. Members open in a CAS project named for the
-  space's id (`proj:<name>`), path the space checkout, made on first use
-  with a colour unlike every other project's. A member writes its record
-  at its path as its last step, then closes its own tab, unless the human
-  has written to it; that record, not a transcript, is how you learn it is
-  done. Close any member tab you find done and still open. A fix round
-  opens a new tab of the same role. Where the operator's guidance names
-  tabs, projects or closing otherwise, it wins.
+  filed, titled `[swe.<role>] <id> T<n>`, on Opus; the member keeps that
+  title. Its prompt holds the role definition's path, the brief's path, the
+  checkout paths and the role file's `## Never` section quoted verbatim, as
+  a tab enforces none of a role's limits. Members open in the CAS project
+  `proj:<name>` for the space, path its checkout, made on first use in a
+  colour unlike every other project's. When tabs are asked for but can't
+  open (CAS's worktree setting on, a spawn that fails), hold and tell the
+  human; never fall back to subagents. At each dispatch to a tab, start a
+  Monitor on the record path you wait for. A member writes its record there
+  as its last step, then closes its own tab unless the human has written to
+  it; that record, not a transcript, is how you learn it is done. Close any
+  member tab you find done and still open. A fix round opens a new tab of
+  the same role. The operator's guidance wins where it says otherwise.
 - **On the mesh.** A role the placement puts on an environment class runs
   as a mesh task by `MESH.md`.
 - **Lanes.** File only what the task's role writes:
@@ -454,7 +482,7 @@ Dispatch every task from its brief. Record each dispatch as
 | human | approvals, merges | needs a command |
 | spec | `spec.md` | code or tests |
 | plan | `plan.md` | the spec, code or tests |
-| lead | ledger, briefs, rulings, final report, the go's branches | code, tests, or the spec beyond `approved:` |
+| lead | ledger, briefs, rulings, final report, the go's branches, the spec's `approved:`, `size:`, `integrated:` and `abandoned:` lines, a spike's write-up in `notes/` | code, tests, or the rest of the spec |
 | build | code, unit tests, shipped docs on `change/<id>` | project-level tests, the spec, a branch, a review of its own work |
 | test | project-level tests, evidence | code, the spec; reads no implementation while writing blind tests |
 | review | review records, and evidence when it verifies | changes to what it reviews |
@@ -467,27 +495,27 @@ Refuse to file anything outside a role's lane and record
 
 You are the lead, with the human.
 
-1. **Fresh evidence.** If a repo's default branch moved since the base in
-   the go line, or `tests/` changed since the latest evidence, a build task
-   rebases the branch and verify runs again before any merge.
+1. **Fresh evidence.** If a repo's default branch moved since its base
+   (§8), a build task merges it into `change/<id>` and pushes, a
+   fast-forward; never rebase a pushed branch. On a conflict it aborts and reports BLOCKED naming the
+   files, for the human. If a branch or `tests/` changed since the latest
+   evidence, verify runs again before any merge.
 2. **Reconcile.** The spec must describe what the code does. If the code
    drifted, fix the code; if the spec was wrong and the human agrees, amend
    it with approval.
 3. **Final report**, in chat and at `changes/<id>/report.md` from the
-   final-report template: scenario, test, result and evidence id; every
-   ruling with its cost if wrong; parked findings; test suggestions and
-   their outcome; each repo's branch and head; the wall time in s of the
-   expensive runs beside their estimates; the tests kept.
+   final-report template.
 4. **Merge** only on the human's word: merge each branch in `depends` order
    and delete it, open a pull request, or keep the branch.
 5. **Update**, after the merge, in one space commit through the librarian's
-   integrate mode: move the change's kept tests (test map `keep`) with their
-   fixtures into `tests/<id>/`; move the tests a superseded requirement
-   owned into the change's archive folder under `superseded-tests/`; mark
-   `integrated:` on the spec; move the folder to
-   `changes/archive/<yyyy-mm-dd>-<id>/`.
-6. **Prune** what can be regenerated, and delete any per-change clone made
-   for the work once its branch is merged or pushed.
+   integrate mode: move the change's kept tests (Keep, from `plan.md` or a
+   light change's test brief) with their fixtures into `tests/<id>/`; move
+   the tests a superseded requirement owned into the change's archive
+   folder under `superseded-tests/`; mark `integrated:` on the spec; move
+   the folder to `changes/archive/<yyyy-mm-dd>-<id>/`.
+6. **Prune** what can be regenerated, and remove each worktree made for the
+   change's tasks (`git -C <node clone> worktree remove <worktree>`), as
+   also when a change is abandoned.
 
 ## 11 The Project Space
 
@@ -520,8 +548,9 @@ space's `main`, nothing else: no commit to a code repo's `main`, no
 force-push, no merge without the human's word. Ask once, at setup or at the
 first pod in a space with no `decisions/*-pod-access.md`: "The pod will
 create and push `change/<id>` branches in <repos> and commit its records to
-this space. OK?" On yes, file the grant from the grant template. Before the
-first write on a node, run `access.sh` (`--write-code --repo <checkout>`,
+this space. OK?" On yes, file the grant from the grant template; a repo
+added to `pod.yaml` later needs a new grant. Before the first write on a
+node, run `access.sh --space <checkout>` (`--write-code --repo <checkout>`,
 `--write-space`); when a check fails, tell the human each missing line and
 its fix, and give them the commands instead of writing.
 
@@ -537,7 +566,8 @@ agent id, home path or credential name.
 per line as `<YYYY-MM-DDTHH:MMZ> <event>`, append only. It is what lets
 anyone resume after a context loss; trust it and the git logs over memory.
 Record approvals, the go, dispatches, results, reviews, fix rounds, asks,
-rulings, size changes and the merge, in the forms this file gives.
+rulings, size changes and the merge, every event in its form in the ledger
+template; none is free-form.
 
 **Arriving cold.** Read `AGENTS.md`, then `STATUS.md`, then the ledgers.
 Answer "where are we?" from those records.
@@ -557,7 +587,10 @@ Answer "where are we?" from those records.
 - **Rulings.** When the spec supports an answer, decide and go on, and
   record `Ruling: <what>; <why>; <cost if wrong>`. A ruling is a decision
   that changes what gets built or parks a finding. Reading this file's
-  wording is not a ruling; don't record one for it.
+  wording is not a ruling; don't record one for it. A parking ruling
+  closes a Critical or Important finding only when it ends
+  `on <handle>'s word` (§7); one written before 2026-12-20 keeps its old
+  meaning.
 - **Stop and ask** only for: an irreversible or destructive action; a
   security-sensitive one; an effect outside the change's branches and
   folder (merging, pushing a shared branch, spending money or a shared
@@ -566,12 +599,15 @@ Answer "where are we?" from those records.
 - **No operator present.** Don't make the human's calls for them. Hold the
   tasks that wait on an approval, an ask or a merge, and carry on with the
   rest.
-- **Stalled changes.** A change with no ledger event for 14 days is
-  reported in `STATUS.md` as stalled; ask the human once whether to finish,
-  merge or abandon it.
+- **Stalled changes.** Whenever someone asks where things stand, report as
+  stalled each open change whose newest ledger event, `stalled ask` lines
+  skipped (with none, the spec's last commit), is 14 days or more before
+  now. Unless a `stalled ask` line is under 14 days old, ask the human
+  whether to finish, merge or abandon it, and file one through the
+  librarian.
 - **Handoff.** At a stage boundary, write `handoffs/<utc>-<id>.md` from the
-  handoff template: state, half-done work, open questions, the next step.
-  The receiver reruns the latest verify before building on it.
+  handoff template. The receiver reruns the latest verify before building
+  on it.
 
 ## 13 Talking to the pod
 
@@ -581,10 +617,8 @@ There are no commands; these are examples.
 |---|---|
 | "Fix the typo in the README" / "Why does the solver diverge?" | No pod: ordinary work (§2) |
 | "Start a pod: the nozzle solver should take a VQLS backend" | The spec author reads the code, plays the request back, asks the one question that matters most |
-| "A full pod for ..." | A pod at that size |
 | "Just draft it" / "Approved" | Draft with defaults listed / approval recorded, and the go |
 | "Show me the plan first" | A full change waits for the human's skim before dispatch |
-| "Make it full" | The size line is amended on the human's word (§3) |
 | "Where are we?" | Status from the records |
 | "Run the tests on the Linux server" | Verify runs as a mesh task on `linux-server` (`MESH.md`) |
 | "Merge it" / "Hand this to `<handle>`" / "Throw it away" | Integrate / a handoff / confirm, then mark abandoned |
@@ -598,5 +632,5 @@ worth opening and every load-bearing fact in the final message.
 record, never edited by hand; from unchanged records it gives the same
 text. Per open change: state, owner, approvals, each repo's branch head,
 each task with role, where it runs, state and latest result, the latest
-evidence, open findings by severity, and a stalled flag (§12). Task states
-are waiting, ready, dispatched, done and blocked.
+evidence, and open findings by severity; no stalled flag (§12). Task
+states are waiting, ready, dispatched, done and blocked.

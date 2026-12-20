@@ -1,7 +1,8 @@
 ---
-# Record: changes/<id>/evidence/<YYYYMMDDTHHMMZ>.md, one per verify run,
-# named by its UTC start (PROCESS.md §8). Replace every <placeholder> and
-# drop these comments.
+# Record: changes/<id>/evidence/<YYYYMMDDTHHMMZ>.md, one per verify run
+# (PROCESS.md §8), named by the UTC minute the run starts, or the next free
+# minute when that file exists. Replace every <placeholder> and drop these
+# comments.
 id: ev-<YYYYMMDDTHHMMZ>
 change: <id>
 # Mesh shards only (MESH.md §4): id ev-<UTC>-<shard id>, file
@@ -13,9 +14,9 @@ tests: [<test name>, ...]
 commit_set: {space: <sha7>, <repo>: <sha7>, ...}
 env: <environment class>
 actor: <handle>/<test|review>
-# targeted, or full only on the operator's word
+# targeted or full
 selection: targeted
-# every file the diff from the go line's base to the head changes
+# every file the diff from the base (PROCESS.md §8 Verify) to the head changes
 touched: [<repo>:<path>, ...]
 # A result is pass, fail, not-run (cap <n> s), harness-error, not-selected
 # or superseded by <key>, <key> a result key of this record.
@@ -23,8 +24,13 @@ scenarios: {<Rn.Sm>: <result>, ...}
 # each regression test, as <change>/<test name>, or <test name> for one
 # directly in tests/; not-selected when targeted selection does not pick it
 regression: {<change>/<test name>: <result>, ...}
-# each spec repo's unit suite; none-present when it has none
+# each spec repo's unit suite: pass when no test fails at the head that
+# passed at the base; none-present when it has none
 unit: {<repo>: pass|fail|none-present}
+# tests failing at both base and head; leave out when there are none
+at_base_fail: {<repo>: [<test id>, ...]}
+# the record whose base run this one reuses, or this
+at_base_from: <ev id>|this
 # each Quality check of the spec; with none: quality: none-declared
 quality: {<Qn>: pass|fail}
 # builders' suggestion tests in changes/<id>/tests/; leave out when none

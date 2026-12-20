@@ -7,12 +7,8 @@
 
 <!--
 Record: changes/<id>/tasks/T<n>-brief.md, for a build or review task
-(PROCESS.md §6). A blind-test or full-change verify task uses test-brief.md,
-a doc task doc-brief.md. Self-contained: the agent reads this, its role
-definition and the code. In a light change this brief is the plan: ## Task
-holds the entry the lead writes in the plan's task form, and the reviewer's
-brief names the checks verify runs. Replace every <placeholder>, then delete
-these comments.
+(PROCESS.md §6); a test task uses test-brief.md, a doc task doc-brief.md.
+Replace every <placeholder>, then delete these comments.
 -->
 
 ## Task
@@ -39,14 +35,17 @@ or none recorded>
 <each ledger Ruling: line bearing on this task, verbatim; or none yet>
 
 ## Verify
-<!-- A light change's review brief only: the reviewer also runs verify. -->
-- checks: <the done-when checks, unit suites and the spec's Quality checks>
+<!-- A light change's review briefs only, a fix round's included. -->
+- checks: <the done-when checks, each repo's unit suite at the head and at
+  the base, and the spec's Quality checks>
 - environment: <environment class>
 - expensive runs: <each agent- or live-class run, with caps and expected
   wall time in s; or none>
 
 ## Start from
-- <repo>: branch change/<id> at <sha7>
+- <repo>: change/<id> at <sha7>, in the worktree your prompt gives; run
+  the unit suite there, and check the package imports from it (print its
+  __file__)
 - space: main at <sha7>
 
 ## Result goes to

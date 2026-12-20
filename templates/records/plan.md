@@ -4,10 +4,8 @@
 - planner: <handle>/<spec|plan>
 
 <!--
-Record: changes/<id>/plan.md, for a full change only (PROCESS.md §5,
-"Plan"); a light change's brief is its plan. Write for an engineer who has
-never seen the code. A plan longer than the code it describes has written
-the code instead. Replace every <placeholder>, then delete these comments.
+Record: changes/<id>/plan.md, a full change only (PROCESS.md §5, "Plan").
+Replace every <placeholder>, then delete these comments.
 -->
 
 ## 1. Goal and approach
@@ -23,24 +21,15 @@ formats, output fields, exact names>
 then units, tolerances, version floors>
 
 ## 4. Tasks
-<!--
-A build task is the smallest unit a reviewer could reject while approving
-its neighbor; one task touches one repo, and two tasks touching a common
-file never run at once. Then: the blind-test task only when PROCESS.md §8
-calls for one (after: [], so it starts at the go); verify, after every build
-task; a Review of T<m> for each build task marked at risk; a doc task when a
-requirement changes how a user installs, configures or runs the project;
-the whole-change review, after verify; integrate last.
--->
+<!-- Which tasks, and in what order: PROCESS.md §5, "Plan". -->
 ### T<n> <title>
 - role: build
 - repo: <repo>
 - after: [T<n>, ...]
 - serves: [R<n>, ...]
-- risk: <at risk: <reason>|small>
+- risk: <at risk: <reason>|low>
 - touches: <repo>/<path>, ...
-- done when: <commands and their expected output>, and the review that
-  covers it has no Critical or Important finding
+- done when: <commands and their expected output>
 
 ### T<n> Blind tests
 - role: test
@@ -57,7 +46,8 @@ the whole-change review, after verify; integrate last.
 ### T<n> Review of T<m>
 - role: review
 - after: [T<m>]
-- done when: a review record of T<m>'s diff from base to head
+- done when: a review of T<m>'s diff from base to head with no Critical or
+  Important finding open
 
 ### T<n> Docs
 - role: doc

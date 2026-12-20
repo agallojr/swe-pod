@@ -8,8 +8,7 @@
 Record: changes/<id>/tasks/T<n>-report.md (PROCESS.md §6). A test task's
 report goes in its lane, changes/<id>/evidence/<YYYYMMDDTHHMMZ>-T<n>-report.md.
 A doc task's report opens with ## Docs found and ## Edited (agents/swe-doc.md).
-A report is a claim; the commits and output are the evidence. Replace every
-<placeholder>, then delete these comments.
+Replace every <placeholder>, then delete these comments.
 -->
 
 ## Status

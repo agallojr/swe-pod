@@ -53,12 +53,15 @@ to the space root.
 
 - The header is the `- <key>: <value>` lines before the first `##` heading.
   Read `size:`, `owner:`, `repos:`, `supersedes:`, `approved:`,
-  `integrated:` and `abandoned:` there only.
+  `integrated:` and `abandoned:` there only. A state line's UTC is the
+  first `YYYY-MM-DDTHH:MMZ` in its value; `abandoned:` gives
+  `<handle> <UTC> <reason>`, or in an older spec `<UTC> <reason>`.
 - Only `#` lines outside fenced code are headings. A section is named by its
   `##` heading, any leading number ignored (`## 3. Requirements`).
 - Requirements are the `### R<n>` headings under Requirements, and their
   scenarios the `#### R<n>.S<m>` headings. A requirement is at risk when its
-  `- risk:` line begins `at risk`. Quality checks are the `### Q<n>` headings
+  `- risk:` line begins `at risk`; `low`, an older `small`, any other value
+  or no risk line is not at risk. Quality checks are the `### Q<n>` headings
   under Quality, and planning instructions the `- P<n>:` lines under
   Planning instructions; with no such section there are none.
 - **Size** is `spike`, `light` or `full`; a spec with no size line is light.
@@ -102,6 +105,10 @@ evidence alone.
   reviews the change, and its review lines name its own id. An older plan's
   `Review of wave <w>` reviews the build tasks its `after:` names, by their
   own review lines.
+- A `done when:` line is for the task's agent (`PROCESS.md §5`, "Plan")
+  and is not read here. Task states come from the ledger
+  (`status-format.md`, "Task states"): a build task not at risk is done
+  once it has reported.
 
 ### 1.5 The ledger
 
@@ -116,12 +123,18 @@ it, ordered by UTC and, at the same UTC, as written. The forms are in
   line. An older line that says in words that T<n> is done or complete is a
   DONE line.
 - `T<n> review:` or `T<n> review r<k>:`: a review of T<n>, with counts per
-  severity after the `;`.
+  severity after the `;`, or `none`.
 - `T<n> fix round <r>/<cap>: <a> addressed, <o> open`.
-- `Ruling: T<n> open findings ...`: closes the Critical and Important
-  findings then open on T<n>.
+- `Ruling: T<n> open findings parked: ...; on <handle>'s word`: closes the
+  Critical and Important findings then open on T<n>. Only a ruling that
+  ends `on <handle>'s word` closes them (`PROCESS.md §12`, "Rulings"); a
+  `Ruling: T<n> open findings` line before `2026-12-20T00:00Z` keeps its
+  old meaning and closes them without it. Any other ruling closes none.
+- `stalled ask: <handle> asked to finish, merge or abandon`: names no task.
+  Section 2 reads it, and the stalled measure skips it.
 - `go`, `T<n> at base:`, `T<n> returned to test:`, `T<n> harness error:`,
-  `T<n> not dispatched:`, and `approval reopened for <Rn>; held T<a>[, T<b>]`,
+  `T<n> not dispatched:`, `size <old> -> <new> by <handle>`,
+  `merged change/<id>:`, and `approval reopened for <Rn>; held T<a>[, T<b>]`,
   which holds those tasks until a later `spec approved by` line.
 
 A task has **reported** when its newest status line is DONE or
@@ -152,7 +165,10 @@ exits 0.
   `<change>/<test name>`, and each directly in `tests/`, keyed by its test
   name. A test name is the file name without `.md`; fixtures deeper down are
   no tests;
-- each repo in the spec's `repos:` under `unit:`, `pass` or `none-present`;
+- each repo in the spec's `repos:` under `unit:`, `pass` or `none-present`.
+  `pass` means no test fails at the head that passed at the base; a test
+  failing at both is listed under `at_base_fail:` and is no bar
+  (`PROCESS.md §8`, "Results and the green rule");
 - every declared quality check under `quality:`, or `quality: none-declared`.
 
 A result is `pass`, `fail`, `not-run (cap <n> s)`, `harness-error`,
@@ -170,9 +186,10 @@ or no `selection:` key, picks every one.
   `desk`, live for one beginning `live`. A test with neither is live.
 - Touched paths, for each repo whose remote can be read, are
   `git -C <clone> diff --name-only <base> <head>` after
-  `git -C <clone> fetch origin change/<id>`, with the go line's base and the
-  branch head. A record whose `touched:` leaves one out is not green. For a
-  remote that cannot be read, use the record's own `touched:`.
+  `git -C <clone> fetch origin`, with the branch head and the base of
+  `PROCESS.md` §8 Verify, `git -C <clone> merge-base origin/<default> <head>`.
+  A record whose `touched:` leaves one out is not green. For a remote that
+  cannot be read, use the record's own `touched:`.
 
 **Green.** Every required result is `pass`, except two that are no bar on a
 regression test: `not-selected` under targeted selection for a test it does
@@ -207,11 +224,25 @@ section 3 without filing it, and say `STATUS.md` is behind.
 
 For each open change say, in plain words, its state and its `next:`, then
 anything blocked, any open Critical or Important finding, and any shard out
-of date. A change is stalled (`PROCESS.md §12`) when the time
-`status-format.md` measures for `stalled:` is 14 days or more before now:
-say so, even when `STATUS.md` does not flag it, and ask the human once
-whether to finish, merge or abandon it. Give the
-full path to `STATUS.md` and to any record worth opening.
+of date. Give the full path to `STATUS.md` and to any record worth opening.
+
+**Stalled** (`PROCESS.md §12`, "Stalled changes") is measured here only,
+against now, the clock's UTC; `STATUS.md` carries no stalled flag. A
+change's last event is its newest ledger event, skipping `stalled ask`
+lines, or with none the commit that last changed its `spec.md`:
+
+```
+TZ=UTC git -C <space> log -1 --format=%cd \
+  --date=format-local:%Y-%m-%dT%H:%MZ HEAD -- changes/<id>/spec.md
+```
+
+When that is 14 days or more before now, say the change is stalled since
+that UTC. Ask the human whether to finish, merge or abandon it, unless its
+ledger has a `stalled ask` line under 14 days old. When you ask, file
+`<UTC> stalled ask: <handle> asked to finish, merge or abandon` in its
+ledger, `<handle>` the human asked, through the space's librarian as in
+section 3 step 3 (from the ledger template when it has no ledger), then
+regenerate `STATUS.md`.
 
 ## 3 Regenerate STATUS.md
 
@@ -256,7 +287,9 @@ to evidence, and reports each missing link. It files nothing.
    change has evidence, needs `<test name>.md` in `changes/<id>/tests/`, or
    after integrate in `tests/<id>/` when its Keep cell is `keep` and in the
    archive folder's `tests/` when not. With no plan: once the change has
-   evidence, each scenario needs a result in the latest.
+   evidence, each scenario needs a result in the latest; after integrate a
+   blind test is placed the same way by its Keep cell in the `## Test map`
+   of the newest test brief that names it, and with none as not kept.
 3. **Task to commit.** Each build task that has reported needs a commit on
    its repo's `change/<id>` with both trailers, `Change: <id>` and
    `Task: T<n>`:
@@ -342,9 +375,9 @@ later commit to the space goes through the librarian (steps 4 to 6).
 
 ## What it writes
 
-In its own steps: `STATUS.md`, and at setup the access grant, `pod.yaml`'s
-placement and `standards.md`, each through the space's librarian; at setup,
-through `new-space.sh`, the seed commit, its remote and on a mesh the bus
-mount. Nothing in a code repo, except what the lead's definition makes it
+In its own steps: `STATUS.md`, a `stalled ask` ledger line (section 2), and
+at setup the access grant, `pod.yaml`'s placement and `standards.md`, each
+through the space's librarian; at setup, through `new-space.sh`, the seed
+commit, its remote and on a mesh the bus mount. Nothing in a code repo, except what the lead's definition makes it
 write in section 4. No hostname, agent id, mesh task id, home path or
 credential name in any record.

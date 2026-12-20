@@ -29,14 +29,13 @@ Generated from the records; never edited by hand. As of <UTC>.
 
 - latest evidence: <ev id>, <env>, <green|not green>: <results>
 - open findings: Critical <n>, Important <n>, Minor <n>
-- stalled: no ledger event since <UTC>
 - next: <next>
 ```
 
-One `## <id>` section per open change, in byte order of the ids. The
-`stalled:` bullet appears only for a stalled change. A change with no task
-yet has `- tasks: none yet` and no table. Blocks are separated by one empty
-line, no line has trailing spaces, and the file ends with one newline.
+One `## <id>` section per open change, in byte order of the ids. A change
+with no task yet has `- tasks: none yet` and no table. Blocks are separated
+by one empty line, no line has trailing spaces, and the file ends with one
+newline.
 
 ## Header
 
@@ -44,8 +43,9 @@ line, no line has trailing spaces, and the file ends with one newline.
 - **As of:** the newest UTC, as `YYYY-MM-DDTHH:MMZ`, among every ledger line
   under `changes/`, archive included; the UTC that begins each record name
   under `changes/*/evidence/`, `handoffs/` and `decisions/`
-  (`20261102T1412Z` is `2026-11-02T14:12Z`); and each `approved:`,
-  `integrated:` or `abandoned:` line of a spec header. With none:
+  (`20261102T1412Z` is `2026-11-02T14:12Z`); and the UTC of each
+  `approved:`, `integrated:` or `abandoned:` line of a spec header
+  (`SKILL.md` 1.2). With none:
   `As of no records yet.`
 - **open changes:** `<n>` counts the changes proposed, approved, building or
   verified; the parenthesis lists each of those states with at least one
@@ -71,7 +71,9 @@ line, no line has trailing spaces, and the file ends with one newline.
     when the space has regression tests: `<n>` counts those that need a
     pass, and `<k>` and `<j>` those whose `not-selected` or `superseded`
     result is no bar, each part only when not 0;
-  - `unit <repo> <pass|fail|none-present|missing>` for each spec repo;
+  - `unit <repo> <pass|fail|none-present|missing>` for each spec repo, a
+    `pass` followed by `, <k> failing at base` when the record's
+    `at_base_fail:` lists `<k>` tests for that repo, `<k>` not 0;
   - `quality none-declared`, or `quality <p>/<n> pass`;
   - `x-suggestions <p>/<n> pass`, only when `changes/<id>/tests/` holds a
     suggestion test.
@@ -88,19 +90,10 @@ line, no line has trailing spaces, and the file ends with one newline.
   are over all their latest records, a result passing when one passes it
   and none bars it, and a repo's `unit` being `fail` if any gives `fail`,
   else the first of `pass` and `none-present` that one gives, else
-  `missing`. A shard's line counts only the results its record gives, and
-  leaves out a kind it gives none of.
+  `missing`, with `<k>` counting the distinct tests the shards list for it
+  under `at_base_fail:`. A shard's line counts only the results its record
+  gives, and leaves out a kind it gives none of.
 - **open findings:** the totals of "Open findings", below.
-- **stalled:** shown when the change's newest ledger event is 14 days or
-  more before "As of" (`PROCESS.md §12`), giving that event's UTC. A change
-  with no ledger event is measured from the commit that last changed its
-  `spec.md`:
-
-  ```
-  TZ=UTC git -C <space> log -1 --format=%cd \
-    --date=format-local:%Y-%m-%dT%H:%MZ HEAD -- changes/<id>/spec.md
-  ```
-
 - **next:** by state:
 
   | State | `next:` |
@@ -180,17 +173,17 @@ A `|` inside a cell is written `\|`.
 - **Critical and Important.** For each task with a review line, take its
   newest review or fix-round line. A review line gives its counts. A
   fix-round line's `<o> open` counts as Critical up to the Critical count of
-  the review before it, the rest as Important. A newer
-  `Ruling: T<n> open findings` line makes the task's count 0. Sum over the
-  tasks.
+  the review before it, the rest as Important. A newer ruling that closes
+  them (`SKILL.md` 1.5: `Ruling: T<n> open findings parked:` ending
+  `on <handle>'s word`, or the older form) makes the task's count 0. Sum
+  over the tasks.
 - **Minor.** The sum of the Minor counts of every review line; none closes
   before integrate.
 
 ## Same records, same text
 
 - Nothing comes from the wall clock, the session, the node or the space's
-  own commit sha; every UTC is copied from a record, and stalled is measured
-  against "As of", not today.
+  own commit sha; every UTC is copied from a record.
 - Lists keep fixed orders: the spec's for repos and approvals, byte order
   for change ids, task order for tasks. Empty cases have fixed text:
   `none`, `none yet`, `-`, `0`.

@@ -36,6 +36,8 @@ Record: changes/<id>/report.md, filed at integrate and given in chat
 | <run> | <s> | <s> |
 
 ## Tests kept
+<!-- By the Keep column of plan.md's test map, or with no plan of the
+light test brief's. -->
 - kept: <test name>: <reason>
 - not kept: <test name>: <reason>
 - moved out: <test name>: <superseded by <change>/<Rn>>

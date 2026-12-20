@@ -35,7 +35,9 @@ or review, and no code-repo diff or implementation body.
 - **Shareable profile.** Actors are handles or `<handle>/<role>`, machines
   are environment classes, paths are space-relative or URLs. No hostname,
   agent id, mesh task id, home path or credential name.
-- **Collision-free ids:** `<category>-<YYYYMMDDTHHMMZ>-<4 hex>`. Evidence,
-  decisions and handoffs are one file per event, named by UTC.
+- **Collision-free ids:** a note or lore id is
+  `<category>-<YYYYMMDDTHHMMZ>-<4 hex>`. Evidence is `ev-<YYYYMMDDTHHMMZ>`,
+  the UTC minute its run starts, or the next free minute; decisions and
+  handoffs are one file per event, named by UTC.
 - **Code repos hold only code, unit tests and shipped docs.** Process
   records and project-level tests live here.

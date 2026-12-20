@@ -35,15 +35,32 @@ claim_bound_s: 2700    # s a mesh task may stay unclaimed before the lead report
 - **A live node first.** Before each mesh dispatch, run
   `mesh-stale.sh <REPO> --live <class>`. With 0, post nothing and ask
   `No live <class> node is registered. Run T<n> local, or wait?`.
-- **Post** with
+- **Post** only when your swe-pod checkout is clean and its HEAD is the tip
+  of origin's `main`, with
   `mesh-post.sh --to class:<class> --pod-role swe.<role> --project proj:<name>`,
   adding `--git-grant <repo>:change/<id>` for a build or doc task. The
   Context names the role definition (relative to the bus root), the brief
-  (relative to the space), the space commit that holds the brief and the
-  commit set under test, each on its own line. The Goal tells the executor
-  to read the role definition first.
-- **Ledger.** `dispatch T<n> -> <role> (mesh, <class>)`. Mesh task and agent
-  ids stay in the bus, never in the space.
+  (relative to the space), the space commit that holds the brief, the
+  commit set under test and `swe-pod: <full sha>` (your HEAD), each on its
+  own line. The Goal starts with this check, `<bus root>` being the
+  executor's, then tells it to read the role definition and name the sha
+  in its result:
+
+  ```
+  Compare `git -C <bus root>/swe-pod rev-parse HEAD` with <sha>. If they
+  differ, wait 300 s (two `sleep 150` calls) and compare again: the
+  poller's scan updates swe-pod.
+  If they still differ, report BLOCKED naming both shas and run nothing.
+  Never move the swe-pod checkout yourself.
+  ```
+
+  A node's scan moves swe-pod to origin's tip, or to the bus's pin on a
+  node that tracks pins; a BLOCKED on such a node means the pin needs a
+  bump, on the human's word.
+
+  The executor of a task with a `pod_role:` runs on Opus (`PROCESS.md` §3),
+  whatever model the node's other executors use.
+- **Ledger.** `dispatch T<n> -> <role> (mesh, <class>)`.
 - **Git grant.** A mesh executor writes no git except under a grant, which
   lets it push only `change/<id>` of the one repo its brief touches. The
   claiming node grants by the task's `pod_role` alone, and refuses a grant
@@ -56,7 +73,8 @@ claim_bound_s: 2700    # s a mesh task may stay unclaimed before the lead report
 
 ## 3 Lost tasks
 
-Each cycle, run
+Whenever you resume (a record lands, a Monitor fires, or the human
+writes), run
 `mesh-stale.sh <REPO> --lost --project proj:<name> --bound <claim_bound_s>`
 (2700 s when unset). Tell the human each `UNCLAIMED` or `ORPHANED` task by
 task and role. On their word run `mesh-withdraw.sh <task id>`; only on
@@ -76,7 +94,7 @@ and mesh together: build shards take disjoint files, test shards take
 disjoint tests.
 
 - The plan names each shard as its own entry, `### T<n>a <title>`, with its
-  own `needs:` and `touches:`, and says how the work divides.
+  own `after:` and `touches:`, and says how the work divides.
 - The lead writes one brief per shard and files every shard's dispatch line
   and brief before starting any. The commit that files the last brief is
   the shards' space commit; with the branch heads it is their commit set,

@@ -5,28 +5,41 @@
 - role: test
 
 <!--
-Record: changes/<id>/tasks/T<n>-brief.md, for a blind-test task or a full
-change's verify (PROCESS.md §8). It holds no implementation body, diff,
-builder report or build step. In a light change, which has no plan, give
-the scenarios to test and the public surface in place of the test map and
-interface contract. Replace every <placeholder>, then delete these
-comments. The last line stays exactly as written.
+Record: changes/<id>/tasks/T<n>-brief.md, for a test task (PROCESS.md §8):
+blind tests, a full change's verify, or one failure routed to a fresh test
+agent. It holds no implementation body, diff, builder report or build step.
+In a light change, which has no plan, the lead writes the Interface
+contract and Test map sections itself. Replace every <placeholder>, then
+delete these comments. The last line stays exactly as written.
 -->
 
 ## Task
-<the plan entry, verbatim>
+<the plan entry, verbatim; in a light change the lead's entry>
+
+## Failure
+<!-- A test agent dispatched for one failure only; otherwise leave out. -->
+- <disputed test|harness error|flaky result>: <test name>
+- as recorded: <the ledger line, or the report's Disputed test: line,
+  verbatim>
 
 ## Spec
 changes/<id>/spec.md
 
 ## Interface contract
-<the plan's interface contract, verbatim>
+<the plan's interface contract, verbatim; in a light change the public
+surface under test>
 
 ## Global constraints
-<the plan's global constraints, verbatim>
+<the plan's global constraints, verbatim; in a light change the spec's
+planning instructions, verbatim; or none>
 
 ## Test map
-<the plan's test map and expensive runs, verbatim>
+<the plan's test map and expensive runs, verbatim; in a light change one
+row per scenario to test, and each agent- or live-class run with caps and
+expected wall time in s:>
+| Scenario | Test | Class | Expected (s) | Keep |
+|---|---|---|---|---|
+| R<n>.S<m> | test_R<n>_S<m>_<slug> | <script|agent|live> | <s> | <keep|not kept: <reason>> |
 
 ## Standards
 <each tests entry of standards.md, as recorded there; or none recorded>
