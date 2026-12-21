@@ -6,10 +6,11 @@
 # its pod.yaml. --write-space adds a write probe of the space's remote (the
 # space's librarian pushes there); --write-code adds a write probe of each
 # code repo (the lead and builders push change/<id> there). For each write,
-# it checks the checkout against agent-mesh's git-gate allowlist when a gate
-# is installed, and reports any Claude Code permission rule that would stop
-# a commit or push. --apply adds missing allowlist lines; run it only on the
-# human's yes. Write probes are dry-run pushes to a ref the remote does not
+# it checks the checkout, and with --pods the pods folder the task worktrees
+# go in, against agent-mesh's git-gate allowlist when a gate is installed,
+# and reports any Claude Code permission rule that would stop a commit or
+# push. --apply adds missing allowlist lines; run it only on the human's
+# yes. Write probes are dry-run pushes to a ref the remote does not
 # hold, so nothing is written. POSIX sh; runs with BSD and GNU tools.
 set -eu
 
@@ -24,6 +25,7 @@ export GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never
 TMPD=
 space=
 repos=
+pods=
 wspace=0
 wcode=0
 apply=0
@@ -32,12 +34,13 @@ missing=0
 usage() {
   cat <<'EOF'
 Usage: access.sh --space <checkout> [--write-space] [--write-code]
-                 [--repo <checkout>]... [--apply]
+                 [--repo <checkout>]... [--pods <folder>] [--apply]
 
   --space        the Project Space checkout; its pod.yaml names the repos
   --write-space  also check write access to the space (its librarian)
   --write-code   also check write access to the code repos (lead, builders)
   --repo         a local clone of a code repo, for the git-gate check
+  --pods         the pods folder, for the git-gate check (with --write-code)
   --apply        add missing paths to the git-gate allowlist (on a yes)
 
 Prints one line per item, then READY (exit 0) or NOT READY (exit 1):
@@ -59,6 +62,7 @@ while [ $# -gt 0 ]; do
     --space) [ $# -ge 2 ] || die "--space needs a path"; space=$2; shift ;;
     --repo) [ $# -ge 2 ] || die "--repo needs a path"
       repos=$repos$2$NL; shift ;;
+    --pods) [ $# -ge 2 ] || die "--pods needs a path"; pods=$2; shift ;;
     --write-space) wspace=1 ;;
     --write-code) wcode=1 ;;
     --apply) apply=1 ;;
@@ -172,12 +176,15 @@ check_harness() {
   fi
   cat > "$TMPD/harness.py" <<'EOF'
 import json, re, sys
-# The commands the pod runs: commits and pushes to change/<id>, and the
-# librarian's push of the space's main.
+# The commands the pod runs: commits and pushes to change/<id>, the
+# librarian's push of the space's main, and the lead's merge on the human's
+# word, a fast-forward push of the branch head and the branch's delete.
 CMDS = ["git add -- f", "git -C /r add -- f",
         "git commit -m m -- f", "git -C /r commit -m m -- f",
         "git push origin change/c", "git -C /r push origin change/c",
-        "git -C /r push origin HEAD:main"]
+        "git -C /r push origin HEAD:main",
+        "git -C /r push origin 0abc123:refs/heads/main",
+        "git -C /r push origin --delete change/c"]
 def rx(rule):
     body = rule[len("Bash("):-1].strip()
     if body.endswith(":*"):
@@ -234,6 +241,11 @@ if [ "$wspace" -eq 1 ] || [ "$wcode" -eq 1 ]; then
         missing=$((missing + $(grep -c '^MISSING' "$TMPD/gate.out" || :)))
       else
         info "gate for code checkouts not checked: pass each with --repo"
+      fi
+      if [ -n "$pods" ]; then
+        check_gate "$pods"
+      else
+        info "gate for the pods folder not checked: pass it with --pods"
       fi
     fi
   else

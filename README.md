@@ -2,31 +2,46 @@
 
 The SWE Pod is a ***spec-first*** software engineering process run by a pod of
 Claude Code ***agents***. You approve a spec. Fresh agents then build, review
-and test it, and merge on your word. Every process artifact (spec, plan,
-ledger, evidence) lands in a ***Project Space***, a git repo kept apart from
-the code.
+and test it, and merge on your word. The pod's docs for each change land in
+a ***Project Space***, a git repo kept apart from the code.
 
-The process is `PROCESS.md`. A Project Space keeps no copy of it and pins no
-version: every space follows the swe-pod checkout installed on the node.
+The pod is defined in three places: the process, `PROCESS.md`; the roles,
+`agents/swe-<role>.md`; and the docs, `docs/`, one definition each:
+
+| Doc | What it is |
+|---|---|
+| spec | why, and an enumeration of requirements with scenarios |
+| design | approaches, the one picked, the interface tests drive; optional in a light change |
+| plan | the tasks, and the progress of every one |
+| test plan | one row per scenario of the spec: what checks it, at what cost |
+| code | the deliverable, and the standards it is held to |
+| tests | unit tests and blind tests; code |
+| review | a reviewer's findings, and verify's results |
+| user docs | anything a user reads; unspecified |
+
+A Project Space keeps no copy of any of them and pins no version: every
+space follows the swe-pod checkout installed on the node.
 
 The SWE Pod can sit on top of an ***Agent Mesh***, distributed agents using a
-git repo as a message bus, which is useful for placing agents (test agents,
-say) on specific hardware. `MESH.md` holds the rules a pod adds on a mesh.
+git repo as a message bus, which is useful for placing agents (the reviewer
+that runs verify, say) on specific hardware. `MESH.md` holds the rules a pod adds on a mesh.
 Without one, every agent runs locally and you never need `MESH.md`.
 
 The process is ***sized*** per change:
 
 - **light** (the default): one builder writes the code and unit tests, one
-  fresh reviewer reviews the change and runs verify. No plan; the lead's brief
-  is the plan.
+  fresh reviewer reviews the change and runs verify. The lead writes a short
+  plan and test plan at the go.
 - **full**: several repos, an interface or data-format change, or a fault that
-  would be costly or show late. A plan, builders per task, a test agent, a
-  reviewer, and a writer when users see the change.
+  would be costly or show late. A design, builders per task, a test agent for
+  blind tests, reviewers (the whole-change one runs verify), and a writer
+  when users see the change.
 - **spike**: one builder, no review; the output is a write-up, never merged.
 
 Requirements can be marked at risk. Blind project-level tests, written from
-the spec alone, go only to at-risk requirements whose expected result is a
-number or a physical behavior derivable without the code.
+the spec alone, go only to at-risk requirements whose expected result is
+derivable without the code: a number, a physical behavior, or what a script
+or program does on fixed inputs (exit status, output, files written).
 
 The SWE Pod understands ***natural language***: there is no command set to
 learn; you treat the pod like a team. Project Spaces let teams of humans
@@ -37,27 +52,30 @@ superseded by something better, and soon.
 
 ## Pod roles
 
-Each role is an agent defined in `agents/swe-<role>.md`. The builder never
-reviews or verifies its own work, and every role runs on Opus.
+Each role is an agent defined in `agents/swe-<role>.md`, and named
+`swe.<role>` in tasks and tab titles. The builder never reviews or verifies
+its own work, and every role runs on Opus.
 
 - **Human**: you. Approves the spec, which is the go, and says when to merge.
-- **Lead**: your own session from the go. Creates branches, writes briefs,
-  dispatches the other roles, keeps the ledger, makes rulings, and merges on
-  your word. Writes no code, tests or spec.
-- **Spec**: draws out your intent one question at a time and writes
-  `spec.md`. It can be your own session, a subagent or a mesh agent; for the
+- **Lead**: your own session from the go. Creates branches, keeps the plan,
+  dispatches the other roles, makes rulings, and merges on your word. Writes
+  no code, tests or spec.
+- **Spec**: draws out your intent one question at a time and writes the spec
+  and design. It can be your own session, a subagent or a mesh agent; for the
   latter two the lead relays its questions and your answers.
-- **Plan** (full only): writes `plan.md`, by the spec author or, on request, a
-  fresh planner.
+- **Plan** (full only): writes the plan's tasks and the test plan, by the
+  spec author or, on request, a fresh planner.
 - **Build**: writes code, unit tests and shipped docs, test first.
-- **Test**: writes blind tests from the spec when a requirement calls for
-  them, and in a full change runs verify and writes the evidence.
-- **Review**: reviews a task, a fix round or the whole change from its records
-  and diffs, and changes nothing. In a light change it also runs verify.
+- **Test**: only writes blind tests from the spec, when a requirement calls
+  for them, and stays blind.
+- **Review**: reviews a task, a fix round or the whole change from its docs
+  and diffs, and changes nothing. The whole-change review, in every size,
+  audits the change's docs and runs verify, its results in the review.
 - **Doc** (full only, when users see the change): brings the user manual,
   install instructions and README guide sections in line with the spec.
-- **Librarian**: the Project Space's only writer. Checks each record and
-  commits it.
+- **Librarian**: the Project Space's only writer. Checks each doc and
+  commits it; on a mesh, the node holding `mesh.librarian`, where the lead
+  runs.
 
 On a mesh, `pod.yaml`'s `placement:` says where each role runs: `local`, or an
 environment class such as `linux-server` (`MESH.md`).
@@ -111,27 +129,30 @@ Open Claude Code in the project space and talk to the pod like a team:
    ("run the tests on a linux-server node") and it records that as a planning
    instruction.
 2. "Approved." That is the go: the lead branches each code repo
-   (`change/<id>`) and dispatches the work. In the CodeAgentSwarm app each
-   member opens in its own tab, which you can watch and talk to; otherwise
-   members run as subagents of the lead's session.
-3. "Where are we?" at any time. The `swe-pod` skill answers from the records
-   and regenerates `STATUS.md`.
+   (`change/<id>`) and dispatches the work. Members run as subagents of the
+   lead's session; only where your Claude guidance asks for tabs, in the
+   CodeAgentSwarm app, each opens in its own tab, which you can watch and
+   talk to.
+3. "Where are we?" at any time. The `swe-pod` skill answers from each
+   change's plan.
 4. "Merge it" when satisfied.
 
 ## Pushes and permissions
 
 Builders push only `change/<id>` branches; nothing lands on a code repo's
-`main` without your word. The Project Space must be pushable. Check access
-with:
+`main` without your word. Each task works in its own worktree in the pods
+folder, `~/pods` unless `new-space.sh --pods <path>` names another. The
+Project Space must be pushable. Check access with:
 
 ```sh
 ./swe-pod/access.sh --space <space> --write-space --write-code \
-  --repo <code clone>
+  --repo <code clone> --pods <pods folder>
 ```
 
 ## Budgets
 
 These agents add up to real token costs. Size is the main lever: a light
-change starts two agents. Agent- or live-class test runs are listed with
-their caps and expected wall time in s, and the lead asks you before any run
-not listed or past twice its estimate.
+change starts two agents. Every check over 60 s, and every agent- or
+live-class test run, is listed with its caps and expected wall time in s,
+and the lead asks you before any run not listed or past twice its estimate.
+A mesh task runs at most 120 min unless the spec sets a longer timeout.

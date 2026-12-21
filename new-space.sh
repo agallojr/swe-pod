@@ -7,9 +7,11 @@
 # PROCESS.md and pins no version: every space follows the installed swe-pod.
 # On a mesh
 # node it then mounts the space in the bus (submodule and spaces.yaml, one
-# commit, pushed); otherwise it clones it beside the first code repo. It
-# adds the space and code checkouts to agent-mesh's git-gate allowlist when
-# one exists. A step already done is skipped, so a rerun resumes.
+# commit, pushed); otherwise it clones it beside the first code repo, never
+# inside another repo's work tree. It makes the pods folder, where each
+# task's worktree goes, and adds it, the space and the code checkouts to
+# agent-mesh's git-gate allowlist when one exists. A step already done is
+# skipped, so a rerun resumes.
 # POSIX sh; runs with BSD and GNU tools.
 set -eu
 
@@ -28,7 +30,8 @@ remote=
 gh=
 use_local=no
 path=
-lib=librarian
+pods=$HOME/pods
+lib=mesh.librarian
 mesh=auto
 dry=no
 repos=
@@ -40,7 +43,8 @@ Usage: new-space.sh --name <name> --repo <path> [--repo <path> ...]
          [--depends <repo>:<repo>[,<repo>]] [--title <text>]
          [--owner <handle>] [--visibility private|shared|public]
          [--github <owner>/<repo> | --remote <url> | --local]
-         [--path <checkout>] [--librarian <role>] [--no-mesh] [--dry-run]
+         [--path <checkout>] [--pods <path>] [--librarian <role>]
+         [--no-mesh] [--dry-run]
 
   --name        the project: proj:<name>, lowercase letters, digits, hyphens
   --repo        a local clone of a code repo, with origin set; repeatable.
@@ -55,8 +59,12 @@ Usage: new-space.sh --name <name> --repo <path> [--repo <path> ...]
   --remote      use this existing, empty or seeded, git remote instead
   --local       use a local bare repo, <checkout>.git (not on a mesh)
   --path        the checkout (default: beside the first code repo; on a
-                mesh always <bus>/spaces/proj-<name>)
-  --librarian   on a mesh, the role that files into the space (librarian)
+                mesh always <bus>/spaces/proj-<name>); never inside
+                another repo's work tree
+  --pods        the folder task worktrees go in, made if missing and put
+                on the git gate's allowlist (default: ~/pods)
+  --librarian   on a mesh, the role that files into the space
+                (mesh.librarian)
   --no-mesh     treat this machine as no mesh node
   --dry-run     print the plan and change nothing
 EOF
@@ -83,6 +91,7 @@ while [ $# -gt 0 ]; do
     --remote) need "$@"; remote=$2; shift ;;
     --local) use_local=yes ;;
     --path) need "$@"; path=$2; shift ;;
+    --pods) need "$@"; pods=$2; shift ;;
     --librarian) need "$@"; lib=$2; shift ;;
     --no-mesh) mesh=no ;;
     --dry-run) dry=yes ;;
@@ -119,6 +128,14 @@ abspath() {
   else
     printf '%s\n' "$p"
   fi
+}
+
+# True when $1, which need not exist, would sit inside a git work tree: the
+# nearest folder above it that exists is in one.
+in_repo() {
+  d=$(dirname -- "$1")
+  while [ ! -d "$d" ]; do d=$(dirname -- "$d"); done
+  git -C "$d" rev-parse --is-inside-work-tree >/dev/null 2>&1
 }
 
 # --- Check the inputs and work out the plan.
@@ -219,7 +236,13 @@ if [ -n "$bus" ]; then
 else
   [ -n "$path" ] || path=$(dirname -- "$first")/$name-space
   path=$(abspath "$path")
+  ! in_repo "$path" || die "$(dirname -- "$path") is in a git work tree;" \
+    "pass --path <checkout> outside any repo"
 fi
+pods=$(abspath "$pods")
+! in_repo "$pods" || die "$(dirname -- "$pods") is in a git work tree;" \
+  "pass --pods <path> outside any repo"
+[ ! -e "$pods" ] || [ -d "$pods" ] || die "--pods $pods: not a folder"
 
 have_gh() { command -v gh >/dev/null 2>&1; }
 if [ -z "$owner" ]; then
@@ -284,7 +307,7 @@ covered() {
 }
 allow=
 if [ -f "$ALLOW" ]; then
-  for p in "$path" $(printf '%s' "$rows" | cut -f 2); do
+  for p in "$path" "$pods" $(printf '%s' "$rows" | cut -f 2); do
     covered "$p" || allow=$allow$p$NL
   done
 fi
@@ -307,6 +330,7 @@ printf '%s' "$rows" | while IFS=$TAB read -r k r u b; do
   say "    $k  $u  branch $b  ($r)"
 done
 say "  merge order: ${order:-none}"
+say "  pods folder: $pods$([ -d "$pods" ] || echo ', made by a yes')"
 if [ ! -f "$ALLOW" ]; then
   say "  git gate:   none on this machine"
 elif [ -n "$allow" ]; then
@@ -434,10 +458,15 @@ else
   quiet git clone -q "$remote" "$path"
 fi
 
-# --- 4. The git gate.
+# --- 4. The pods folder and the git gate.
 
+if [ ! -d "$pods" ]; then
+  mkdir -p "$pods"
+  say "made the pods folder $pods"
+fi
 if [ -n "$allow" ]; then
-  { say ""; say "# Project Space proj:$name and its code repos (new-space.sh)"
+  { say ""
+    say "# Project Space proj:$name, its code repos and pods (new-space.sh)"
     printf '%s' "$allow"; } >> "$ALLOW"
   say "added $(printf '%s' "$allow" | wc -l | tr -d ' ') path(s) to $ALLOW"
 fi

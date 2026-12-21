@@ -10,5 +10,5 @@ depends: {<repo-b>: [<repo-a>]}    # merge order: <repo-a> before <repo-b>
 # stay unclaimed before the lead reports it (2700 when absent).
 # placement:
 #   build: local
-#   test: linux-server
+#   review: linux-server         # the whole-change review runs verify
 # claim_bound_s: 2700
