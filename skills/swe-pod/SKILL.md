@@ -227,7 +227,8 @@ test to review, and reports each missing link. It files nothing.
 5. **Review current.** The newest verifying review, or each shard's, is at
    the current commit set (1.5).
 6. **Instruction honored.** Each `- P<n>:` line of the spec is named by id
-   in some task of the plan, or by a Progress ruling.
+   in some task's `honors:` (or elsewhere in a task's entry), or by a
+   Progress ruling.
 
 Print for each change this first line, then one line per break, in step
 order and by id within a step (`R2` before `R10`, test names in byte order).

@@ -37,7 +37,8 @@ wants the work run. Every other doc of the change traces to it.
   - `- approved: <handle> <YYYY-MM-DDTHH:MMZ>`: the go;
   - `- integrated: <handle> <YYYY-MM-DDTHH:MMZ>`;
   - `- abandoned: <handle> <YYYY-MM-DDTHH:MMZ> <reason>`; a spike ends
-    with `spike, written up in notes/<record>` as its reason.
+    with `spike, written up in notes/<record>` as its reason, on the
+    lead's own word once that note is filed (`PROCESS.md §3`).
 - An edit to Requirements after approval reopens approval for that edit
   only.
 

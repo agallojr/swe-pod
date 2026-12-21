@@ -24,11 +24,14 @@ One entry per task, in the order they can run:
 - serves: [R1]
 - risk: at risk: a wrong solve shows only in the converged solution
 - touches: qutil/linsolve/vqls.py, qutil/tests/test_vqls.py
+- honors: [P1]
 - done when: `pytest qutil/tests/test_vqls.py` passes at the branch head
 ```
 
 - **role** is the pod role's word alone: `build`, `test`, `review`, `doc`,
   `lead`.
+- **honors** names the spec's planning instructions (`P<n>`) the task
+  carries out; omit it when there are none.
 - A build task is the smallest unit a reviewer could reject while
   approving its neighbor, in one repo. Two tasks touching a common file
   never run at once: one is in the other's `after`. Its done-when is
@@ -40,30 +43,33 @@ One entry per task, in the order they can run:
   - a build task per unit of work; a spike has only one;
   - a blind-test task, `role: test`, `after: []`, when the test plan has a
     blind test; a test task for a routed suggestion adds
-    `- suggestion: <the for-the-tester part>`;
+    `- suggestion: <the for-the-test-agent part>`;
   - in a full change, `### T<n> Review of T<m>`, `role: review`,
     `reviews: T<m>`, for each build task at risk;
   - in a full change with a user-visible requirement, a doc task per repo,
     `role: doc`, after that repo's build tasks;
   - the whole-change review, `role: review`, `reviews: change`,
     `verify: <environment class|any>`, after every build, test and doc
-    task;
+    task: the class a planning instruction names for verify, else the
+    review's `placement:`, else `any`;
   - the integrate task last, `role: lead`.
 - Before filing the Tasks, check: every requirement is served by a task
   and every scenario has a test plan row; no entry says "TBD" or "add
   tests"; names and types agree across tasks; every planning instruction of
-  the spec is honored.
+  the spec is in some task's `honors`.
 
 ## Progress
 
 The last section, append only: one event per line,
 `- <YYYY-MM-DDTHH:MMZ> <event>`, a continuation line indented two spaces.
-Only the lead writes the plan. A member returns its own task's lines:
-locally in its lines file, `<worktree>.lines` beside its task's worktree,
-written whole as its last step; on the mesh in its result. The lead
-appends them at the end of the Progress as written, then files the plan,
-so two members finishing at once never write the same file. Every event
-takes one of these forms; none is free-form.
+Only the lead writes the Progress and the Outcome. A member returns its own
+task's lines, each a full Progress line, `- <UTC> <event>`, stamped with the
+minute it writes it: locally in its lines file, `<worktree>.lines` beside
+its task's worktree, written whole as its last step; on the mesh in its
+result. The lead appends them at the end of the Progress as written,
+stamping any line that lacks the `- <UTC> ` prefix with the minute it reads
+it, then files the plan, so two members finishing at once never write the
+same file. Every event takes one of these forms; none is free-form.
 
 Written by a member, for its own task:
 
@@ -71,7 +77,7 @@ Written by a member, for its own task:
 T<n> <DONE|DONE_WITH_CONCERNS|BLOCKED|NEEDS_CONTEXT>[, <repo> <sha7>..<sha7>][, unit <p>/<n> pass][: <one line>]
 T<n> concern: <text>
 T<n> disputed test: <test>; spec clause: <clause>
-T<n>.TS<k> suggestion: for the tester: <the risk, the input, the failure expected>
+T<n>.TS<k> suggestion: for the test agent: <the risk, the input, the failure expected>
   for the reviewer: <repo>/<path>:<line>, <what is fragile there>
 T<n> at base: <test> fail (<reason>)[, ...]
 T<n> harness error: <test>, attempt <k>/2

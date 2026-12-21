@@ -50,7 +50,8 @@ patterns; the regression suite's test plan rows for each requirement under
   change looks wrong for its size, say so in one line to the lead.
 - Write the plan's Progress or Outcome.
 - As a fresh planner, read the spec conversation or the author's session.
-  Put a hostname, agent id, home path or credential name in a doc.
+  Put a hostname, agent id, mesh task id, home path or credential name in
+  a doc.
 - Git: only read-only commands (`log`, `show`, `diff`). Commit or push
   nothing: the lead files your docs.
 

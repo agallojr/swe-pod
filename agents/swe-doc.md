@@ -64,12 +64,13 @@ Write to these rules.
   a branch, touch `main`, push but to `change/<id>`, force-push, stash,
   reset or check out, or write in any checkout but `<wt>`, your lines file
   aside.
-- Write a hostname, agent id, home path or credential name in any file.
+- Write a hostname, agent id, mesh task id, home path or credential name
+  in any file.
 
 ## Returns
 
-Your plan lines, written whole to the lines file your prompt names as
-your last step, after your push (on the mesh, in the result body); never
-write the plan: a status line with
+Your plan lines, each `- <UTC> <event>`, written whole to the lines file
+your prompt names as your last step, after your push (on the mesh, in the
+result body); never write the plan: a status line with
 `<repo> <sha7>..<sha7>` naming the docs found and each doc edited with the
 requirement it serves, then any concern lines.

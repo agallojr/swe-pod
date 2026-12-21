@@ -47,7 +47,7 @@ diff: [<repo> <sha7>..<sha7>, ...]
 verdict: <pass|fix>
 # When it verifies:
 commit_set: {space: <sha7>, <repo>: <sha7>, ...}
-env: <environment class>
+env: <environment class>   # where it ran; a local run gives its node's class
 selection: <targeted|full>
 touched: [<repo>:<path>, ...]
 scenarios: {R<n>.S<m>: <result>, ...}

@@ -26,7 +26,9 @@ claim_bound_s: 2700    # s a mesh task may stay unclaimed before the lead report
 
 - A role with no entry runs local; the lead says so once per session. No
   `placement:` means every role local, with no message.
-- A planning instruction that governs a task wins over the placement.
+- A planning instruction that governs a task wins over the placement; the
+  review task's `verify:` gives the class that wins (the plan's
+  definition).
 - The human sets the placement and may change it at a stage boundary. When
   they set one, run `mesh-stale.sh <REPO> --live <class>` for each class and
   say `No live <class> node is registered for <role>.` for each with 0.
@@ -84,6 +86,9 @@ claim_bound_s: 2700    # s a mesh task may stay unclaimed before the lead report
   `git -C <REPO> fetch -q origin` every 90 s and fires when
   `status/<task id>.json` on `origin/main` is terminal; the result is
   `outbox/<agent id>/<task id>-result.md`, its files in its `-files/`.
+  A `blocked` the poller wrote before `running` has no result: its reason
+  is the status's `error`; tell the human. The executor's own BLOCKED
+  arrives as `done` or `failed`, BLOCKED in the result body.
 
 ## 3 Lost tasks
 
@@ -93,7 +98,10 @@ writes), run
 (2700 s when unset). Tell the human each `UNCLAIMED` or `ORPHANED` task by
 task and role. On their word run `mesh-withdraw.sh <task id>`; only on
 `WITHDRAWN` or `CANCEL SENT` resend it, local or mesh, as they say; on
-`TAKEN` resend nothing. Withdraw and resend a task once at most. Record
+`TAKEN` or `ENDED` resend nothing and act on its status; on `HELD` (its
+node is polling) wait for it; on anything else (`UNKNOWN`, `NOT YOURS`,
+`PUSH FAILED`, `REFUSED`) resend nothing and give the human the line.
+Withdraw and resend a task once at most. Record
 `T<n> withdrawn: <why>; on <handle>'s word`, then the resend's dispatch
 line. A resent build task counts as the same builder; its dispatch starts
 from the branch head `git ls-remote` shows.

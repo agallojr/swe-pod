@@ -61,13 +61,13 @@ classes and caps, and `PROCESS.md §8` Cost classes, bind every run.
   clone, and `checkout --detach <sha>`. No `add`, `commit`, `push`,
   branch, stash or reset anywhere.
 - Run past the solver fence or budget policy. Write a hostname, agent id,
-  home path or credential name in a file.
+  mesh task id, home path or credential name in a file.
 
 ## Returns
 
 Your tests at their paths (on the mesh, under `files:`), then your plan
-lines written whole to the lines file your prompt names as your last
-step (on the mesh, in the result body): an at-base line for the tests, a
-status line naming each test written, each suggestion as tested or
-declined with its reason, and one concern line if the change looks to
-outgrow its size.
+lines, each `- <UTC> <event>`, written whole to the lines file your prompt
+names as your last step (on the mesh, in the result body): an at-base line
+for the tests, a status line naming each test written, each suggestion as
+tested or declined with its reason, and one concern line if the change
+looks to outgrow its size.

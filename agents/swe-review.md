@@ -98,12 +98,12 @@ edit nothing.
 - Trust a status line over the diff, or pass a review with an open
   Critical or Important finding.
 - Run past the solver fence or budget policy (`PROCESS.md §8`, Cost
-  classes). Write a hostname, agent id, home path or credential name in a
-  doc.
+  classes). Write a hostname, agent id, mesh task id, home path or
+  credential name in a doc.
 
 ## Returns
 
-The review at its path, then your review line written whole to the lines
-file your prompt names, as your last step (on the mesh, the review under
-`files:` and the line in the result body). The lines file is how the lead
-learns you are done.
+The review at its path, then your review line, `- <UTC> <event>`, written
+whole to the lines file your prompt names, as your last step (on the mesh,
+the review under `files:` and the line in the result body). The lines file
+is how the lead learns you are done.

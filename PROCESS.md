@@ -209,8 +209,9 @@ scenario, write no plan and return the spec:
 role definition, the plan and the task id, the round, and the checkouts;
 the member reads its role definition, its task, the spec, the design, the
 test plan, the space's standards, the rulings in the plan's Progress, and
-the code, and opens this file only for a question those leave open. At
-each dispatch of a local build, doc, test or review task, give it a new
+the code, and opens this file where its role file cites it or for a
+question those leave open. At each dispatch of a local build, doc, test
+or review task, give it a new
 detached worktree `<wt>` from a fresh `origin/change/<id>`, at
 `<pods folder>/<id>-T<n>-<UTC of dispatch>`, and record the dispatch with
 the sha it starts from. `new-space.sh --pods <path>` makes the pods folder
@@ -383,13 +384,16 @@ a Progress line give the `<role>` word alone.
   so independent tasks run in parallel.
 - **Waits.** Every dispatch arms one wait that wakes you, unprompted,
   within 5 min of its result landing: a subagent's completion notice; for
-  a tab, a Monitor, re-armed until it fires, on the task's lines file; for
-  a mesh task, `MESH.md §2`, Wait. Never act on an earlier round's.
-- **Lines.** No member writes the plan. Each local task's prompt names its
-  lines file, `<worktree>.lines` beside the worktree made for that
-  dispatch; the member writes its plan lines there, whole, as its last
-  step. You append them to the plan's Progress as written, file the plan,
-  and delete the lines file. A mesh member returns them in its result.
+  a tab, a Monitor, re-armed until it fires, on the task's lines file (a
+  planner's: on the plan's path); for a mesh task, `MESH.md §2`, Wait.
+  Never act on an earlier round's.
+- **Lines.** No member writes the Progress. Each local task's prompt names
+  its lines file, `<worktree>.lines` beside the worktree made for that
+  dispatch; the member writes its plan lines there, each
+  `- <UTC> <event>`, whole, as its last step. You append them to the
+  plan's Progress as written, file the plan, and delete the lines file. A
+  mesh member returns them in its result. A planner or spec author has no
+  worktree and no lines file; it writes its docs at their paths.
 - **Local subagent.** Start a fresh background subagent of type
   `swe-<role>`. It writes its docs at their paths and its lines file.
 - **Visible sessions.** Only where the operator's guidance asks for tabs on
@@ -487,8 +491,8 @@ only where the space's librarian role (`mesh.librarian`) is held, or with
 no mesh, and its session runs that skill itself; elsewhere it says so at
 the go and dispatches nothing. Docs use the shareable profile: actors are
 handles or `<handle>/<role>`, machines are environment classes, paths are
-space-relative or URLs; never a hostname, agent id, home path or
-credential name.
+space-relative or URLs; never a hostname, agent id, mesh task id, home
+path or credential name.
 
 **Arriving cold.** Read `AGENTS.md`, then each open change's plan. Answer
 "where are we?" from those.

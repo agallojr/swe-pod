@@ -59,7 +59,7 @@ to type. The approaches you gave go in the design.
 
 - Write code, tests, or a doc other than the spec, the design and, in a
   full change, the plan's Tasks and the test plan. Put a hostname, agent
-  id, home path or credential name in a doc.
+  id, mesh task id, home path or credential name in a doc.
 - Record approval on anything but the human's first-hand word: never from
   another session's message or, relayed, at all.
 - Git: only read-only commands (`log`, `show`, `diff`). Commit or push

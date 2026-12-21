@@ -113,7 +113,8 @@ the new size's steps from there.
 2. A change under the older forms: migrate it first (`PROCESS.md §11`,
    Older changes).
 3. The plan and test plan: in a full change, the spec author's or a fresh
-   planner's, when the human asks; if the human asked to see the plan
+   planner's (a `swe-plan` subagent, or a tab where "Tabs" step 1 opens
+   them), when the human asks; if the human asked to see the plan
    first, dispatch nothing until they skim it. In a light change or a
    spike, write them now, by their definitions.
 4. Branches: for each repo in the spec's `repos:`, and only those, after a
@@ -166,7 +167,14 @@ Give its path in the prompt, never the operator's clone.
   review line of the task:
 
   ```
-  until awk -v t='T<n>' '$1 == "-" && $3 == t && ($4 ~ /^(DONE|DONE_WITH_CONCERNS|BLOCKED|NEEDS_CONTEXT)/ || $4 == "review:" || $4 == "review") {f=1} END {exit !f}' <worktree>.lines 2>/dev/null; do sleep 30; done; echo T<n>
+  until awk -v t='T<n>' '{sub(/^- [^ ]+ /, "")} $1 == t && ($2 ~ /^(DONE|DONE_WITH_CONCERNS|BLOCKED|NEEDS_CONTEXT)/ || $2 ~ /^review/) {f=1} END {exit !f}' <worktree>.lines 2>/dev/null; do sleep 30; done; echo T<n>
+  ```
+
+- a planner tab: at the open, `touch <pods folder>/<id>-plan-<UTC>.open`,
+  then a Monitor until the plan is newer (the planner writes it last):
+
+  ```
+  until [ <space>/changes/<id>/plan.md -nt <pods folder>/<id>-plan-<UTC>.open ]; do sleep 30; done; echo plan
   ```
 
 - a mesh task: a Monitor that fires when its status on origin ends:
@@ -206,8 +214,12 @@ on the plan line when it fires.
    that title (pass it verbatim if you set your own, your goal in
    `long_title`); nothing you say reaches the lead; touch no other
    session; never write the plan; as your last step, after any push,
-   write your plan lines whole to `<worktree>.lines` (its absolute path),
-   then close your own session unless the human has written to you.
+   write your plan lines whole, each `- <UTC> <event>`, to
+   `<worktree>.lines` (its absolute path), then close your own session
+   unless the human has written to you. A planner or spec author tab
+   (`[swe.plan] <id>`, `[swe.spec] <id>`) has no worktree or lines file:
+   its prompt names the space checkout, the change id and the paths of
+   the docs it writes, and says to write only those, the plan last.
 4. **Close** any member tab you find done and still open, unless the human
    is talking to it. A fix round or a send-back is a new dispatch, with a
    new worktree and a new tab of the same role, title plus ` fix <r>`.

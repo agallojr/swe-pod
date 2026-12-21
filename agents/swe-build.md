@@ -89,16 +89,17 @@ On a conflict, `git -C <wt> merge --abort`, push nothing, and report
   force-push, rebase a pushed commit, `pull --rebase`, stash, reset,
   restore or check out, or write in any checkout but `<wt>`, your plan
   lines file aside.
-- Write a hostname, agent id, home path or credential name in any file.
+- Write a hostname, agent id, mesh task id, home path or credential name
+  in any file.
 - Run past the solver fence or budget policy (`PROCESS.md §8`, Cost
   classes).
 
 ## Returns
 
-Your plan lines in the plan's forms, written whole to the lines file your
-prompt names as your last step, after your push (on the mesh, in the
-result body); never write the plan: the status
-line with `<repo> <sha7>..<sha7>`, the head you pushed and
-`unit <p>/<n> pass`; then any concern, disputed-test and suggestion lines,
-one concern line if the change looks to outgrow its size. The lines file
-is how the lead learns you are done.
+Your plan lines, each `- <UTC> <event>` in the plan's forms, written whole
+to the lines file your prompt names as your last step, after your push (on
+the mesh, in the result body); never write the plan: the status line with
+`<repo> <sha7>..<sha7>`, the head you pushed and `unit <p>/<n> pass`; then
+any concern, disputed-test and suggestion lines, one concern line if the
+change looks to outgrow its size. The lines file is how the lead learns
+you are done.
