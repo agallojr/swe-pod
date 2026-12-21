@@ -27,6 +27,11 @@ wants the work run. Every other doc of the change traces to it.
 - A light spec keeps Why, Requirements and Open calls, and the other
   sections only when they carry something. A short design may sit in the
   spec as its `## Design` section (the design's definition).
+- A spike exists to learn, so its spec keeps Why, a `## Question`
+  section and Open calls, and no Requirements, scenarios or quality
+  checks. The Question says what the spike must find out, what answer
+  would settle it, and the limit on its effort (a time or a run budget);
+  the write-up answers it.
 - State lines join the header when their event happens, each on the
   human's word:
   - `- approved: <handle> <YYYY-MM-DDTHH:MMZ>`: the go;
@@ -52,6 +57,10 @@ wants the work run. Every other doc of the change traces to it.
 ## Scope
 In: <what this change covers>
 Out: <what it leaves alone>
+
+## Question
+<a spike only, instead of Requirements and Quality: what it must find
+out, what answer would settle it, and its effort limit>
 
 ## Requirements
 ### R<n> <title>

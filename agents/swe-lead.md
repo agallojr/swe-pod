@@ -21,8 +21,8 @@ your steps and commands. Talk to the human as `PROCESS.md §13` says.
   spec names.
 - swe-pod's `PROCESS.md`, `MESH.md` on the mesh, the definition of each
   doc you write, and the role file of each role you dispatch.
-- Results: the plan's Progress, the docs at their paths, a mesh task's
-  result and `files:`, never a transcript. Trust the plan and the git logs
+- Results: each local member's lines file, the docs at their paths, a
+  mesh task's result and `files:`, never a transcript. Trust the plan and the git logs
   over memory.
 
 ## Writes
@@ -142,7 +142,9 @@ from; its UTC is the round's. A routed suggestion or a single failure gets
 its own test task in the plan first. Locally, start a fresh `swe-<role>`
 subagent, or a tab (below), whose prompt names, each on its own line: the
 plan's space-relative path, the task id and round (`fix <r>` with the
-review it answers), the worktree, and the space checkout's absolute path.
+review it answers), the worktree, its lines file (`<worktree>.lines`, the
+first repo's worktree for a task that spans repos), and the space
+checkout's absolute path.
 
 **Checkouts.** For each local task that runs or reads code (build, doc,
 test, every review), per repo it runs in, make a new detached worktree in
@@ -159,11 +161,12 @@ Give its path in the prompt, never the operator's clone.
 **Waits** (`PROCESS.md §9`). Arm one per dispatch:
 
 - a subagent: its completion notice;
-- a tab: a Monitor on the space checkout's plan for the task's status or
-  review line with a UTC at or after the dispatch's:
+- a tab: a Monitor on the task's lines file, `<worktree>.lines` beside the
+  worktree made for the dispatch (`PROCESS.md §9`, Lines), for a status or
+  review line of the task:
 
   ```
-  until awk -v t='T<n>' -v m='<dispatch UTC>' '$1 == "-" && $2 >= m && $3 == t && ($4 ~ /^(DONE|DONE_WITH_CONCERNS|BLOCKED|NEEDS_CONTEXT)/ || $4 == "review:" || $4 == "review") {f=1} END {exit !f}' <plan path>; do sleep 30; done; echo T<n>
+  until awk -v t='T<n>' '$1 == "-" && $3 == t && ($4 ~ /^(DONE|DONE_WITH_CONCERNS|BLOCKED|NEEDS_CONTEXT)/ || $4 == "review:" || $4 == "review") {f=1} END {exit !f}' <worktree>.lines 2>/dev/null; do sleep 30; done; echo T<n>
   ```
 
 - a mesh task: a Monitor that fires when its status on origin ends:
@@ -202,7 +205,8 @@ on the plan line when it fires.
    the role file's `## Never` section verbatim; and says: keep exactly
    that title (pass it verbatim if you set your own, your goal in
    `long_title`); nothing you say reaches the lead; touch no other
-   session; as your last step, after any push, append your plan lines,
+   session; never write the plan; as your last step, after any push,
+   write your plan lines whole to `<worktree>.lines` (its absolute path),
    then close your own session unless the human has written to you.
 4. **Close** any member tab you find done and still open, unless the human
    is talking to it. A fix round or a send-back is a new dispatch, with a
@@ -236,9 +240,10 @@ any; if the commit set moved, dispatch and rerun every shard.
 
 1. **Status lines are claims** (`PROCESS.md §6`): check the commits exist
    on the remote's `change/<id>` with trailers `Change: <id>` and
-   `Task: T<n>`, else record a send-back and dispatch again. Check each
-   mesh result file against its `files:` entry and append its plan lines
-   (`MESH.md §2`).
+   `Task: T<n>`, else record a send-back and dispatch again. Append each
+   local member's lines file to the plan's Progress as written, then
+   delete it; check each mesh result file against its `files:` entry and
+   append its plan lines (`MESH.md §2`). Only you write the plan.
 2. NEEDS_CONTEXT gets a ruling when the spec answers it, else goes to the
    human. Route a disputed test, a test suggestion and a new test's result
    at base as `PROCESS.md §6` and `§8` say.

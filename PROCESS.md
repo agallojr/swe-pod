@@ -119,13 +119,22 @@ light change the builder and the reviewer are two different fresh agents;
 in a full change the spec author, builders, test agent and reviewer are all
 different, and the planner may be the spec author. A different agent means
 a fresh context started from the plan, never another agent's session.
-Every role runs on Opus.
+The lead is the human's own session by default and, in a light change or
+a spike, also writes the plan; in a session that wrote the spec it is the
+spec author too. It writes no code, tests or reviews, so it is never the
+builder or reviewer of the work it rules on. Every role runs on Opus.
+
+**Role names.** Each role has one name, used everywhere: spec author
+(`swe.spec`), planner (`swe.plan`), lead (`swe.lead`), builder
+(`swe.build`), test agent (`swe.test`), reviewer (`swe.review`) and
+writer (`swe.doc`). A plan's `role:` and a Progress line give the word
+after `swe.`.
 
 ## 4 Stages and states
 
 | Stage | Who | Writes | Done when | Gate |
 |---|---|---|---|---|
-| spec | spec author, with the human | the spec; in a full change the design | every requirement has a scenario | human approves; approval is the go |
+| spec | spec author, with the human | the spec; in a full change the design | every requirement has a scenario; a spike: its Question is stated | human approves; approval is the go |
 | plan | full: spec author or planner; else the lead at the go | the plan's Tasks, the test plan | every requirement traces to a task, every scenario to a test plan row | human skims only if they asked to |
 | build | builders, test agent, writer | code, tests, user docs | every build, test and doc task is done (the plan, "Task states") | none |
 | verify | the whole-change reviewer | a review with verify's results | verify is green (§8) and no Critical or Important finding is open | none |
@@ -189,8 +198,9 @@ records the reopening in the plan.
 Write the plan's Tasks and the test plan by their definitions, for an
 engineer who has never seen the code. In a full change the spec author
 writes them, or a fresh planner when the human asks; in a light change or
-a spike, the lead at the go. If a requirement has no scenario, write no
-plan and return the spec:
+a spike, the lead at the go. A spike's plan has its one build task, which
+serves the spec's Question, and no test plan. If a requirement has no
+scenario, write no plan and return the spec:
 `No plan written: R<n> has no scenario. Returned to the spec author.`
 
 ## 6 Build
@@ -238,7 +248,7 @@ files in it.
   covers, and otherwise to the reviewer.
 - A standard you think is missing goes in a concern line; only the
   human's word adds one (the standards' definition, "Amendments").
-- Report by appending your lines to the plan's Progress: a status of DONE,
+- Report by returning your plan lines (§9, Lines): a status of DONE,
   DONE_WITH_CONCERNS, BLOCKED or NEEDS_CONTEXT, with your commit range and
   unit count, and any concerns, disputes and suggestions.
 
@@ -300,7 +310,7 @@ code exists you may use its public surface (`--help`, signatures).
 - Test through the public surface against the real system; mock only what
   is slow or external.
 - Run each at the base first: a test of new behavior must fail there for
-  the stated reason; record it in the plan's Progress. One that passes at
+  the stated reason; record it in your plan lines. One that passes at
   base goes back to you.
 
 ### Cost classes and expensive runs
@@ -373,12 +383,15 @@ a Progress line give the `<role>` word alone.
   so independent tasks run in parallel.
 - **Waits.** Every dispatch arms one wait that wakes you, unprompted,
   within 5 min of its result landing: a subagent's completion notice; for
-  a tab, a Monitor, re-armed until it fires, on the plan for the task's
-  status or review line newer than its dispatch; for a mesh task,
-  `MESH.md §2`, Wait. Never act on an earlier round's.
+  a tab, a Monitor, re-armed until it fires, on the task's lines file; for
+  a mesh task, `MESH.md §2`, Wait. Never act on an earlier round's.
+- **Lines.** No member writes the plan. Each local task's prompt names its
+  lines file, `<worktree>.lines` beside the worktree made for that
+  dispatch; the member writes its plan lines there, whole, as its last
+  step. You append them to the plan's Progress as written, file the plan,
+  and delete the lines file. A mesh member returns them in its result.
 - **Local subagent.** Start a fresh background subagent of type
-  `swe-<role>`. It writes its docs at their paths and its lines in the
-  plan.
+  `swe-<role>`. It writes its docs at their paths and its lines file.
 - **Visible sessions.** Only where the operator's guidance asks for tabs on
   this node and the CodeAgentSwarm app is active (CAS `check_active`
   gives `active: true`), each member runs as a visible session instead,
@@ -389,15 +402,15 @@ a Progress line give the `<role>` word alone.
   limits. Members open in the CAS project `proj:<name>`, path the space
   checkout. When tabs are asked for but can't open (CAS's worktree setting
   on, a spawn that fails), hold and tell the human; never fall back to
-  subagents. A member appends its plan lines last, then closes its own tab
-  unless the human has written to it; you learn it is done from the plan,
-  never a transcript, and close any member tab found done. The operator's
+  subagents. A member writes its lines file last, then closes its own tab
+  unless the human has written to it; you learn it is done from its lines
+  file, never a transcript, and close any member tab found done. The operator's
   guidance wins where it says otherwise.
 - **On the mesh.** A role the placement puts on an environment class runs
   as a mesh task by `MESH.md`.
 - **Lanes.** A role writes only the docs whose definition names it, and
-  its own task's lines in the plan. The lead files nothing else and
-  records a refusal for anything outside a lane.
+  its own task's lines file. The lead files nothing else and records a
+  refusal for anything outside a lane.
 
 ## 10 Integrate
 
@@ -444,6 +457,15 @@ You are the lead, with the human.
   changes/archive/<yyyy-mm-dd>-<id>/
   decisions/  notes/  lore/
 ```
+
+**The other folders.** `decisions/` holds one record per decision a
+human made about the space or the pod, `<YYYYMMDDTHHMMZ>-<slug>.md`, never
+edited (the access grant is one); a change's rulings stay in its plan.
+`notes/` holds notes worth keeping beyond a change: a spike's write-up, a
+review of the process, a design discussion. `lore/` holds verified
+gotchas of the project's tools and environments. Each is filed through
+the librarian with the shareable header profile; none is a pod doc, and
+no role but the lead writes them.
 
 **Access.** The pod writes `change/<id>` branches in the code repos and the
 space's `main`, nothing else: no commit to a code repo's `main`, no

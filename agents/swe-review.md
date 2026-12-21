@@ -89,7 +89,7 @@ edit nothing.
 ## Never
 
 - Change what you review: no edit, fix, commit or push. Write only your
-  review and your review line in the plan.
+  review and your lines file; never the plan.
 - Review work you built, or read a builder's session.
 - Git, each as `git -C <wt>` (`<staging>` for the clone above): only
   read-only commands (`fetch`, `log`, `show`, `diff`, `ls-remote`,
@@ -103,7 +103,7 @@ edit nothing.
 
 ## Returns
 
-The review at its path, then your review line appended to the plan's
-Progress, as your last step (on the mesh, the review under `files:` and
-the line in the result body). In a tab, that line is how the lead learns
-you are done.
+The review at its path, then your review line written whole to the lines
+file your prompt names, as your last step (on the mesh, the review under
+`files:` and the line in the result body). The lines file is how the lead
+learns you are done.

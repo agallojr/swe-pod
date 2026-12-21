@@ -8,8 +8,8 @@ verifies also gives verify's results.
   `<UTC>` as `YYYYMMDDTHHMMZ`, the minute it is written or the next free
   one. Each round writes a new file; the newest UTC is the latest. Never
   edited once filed.
-- **Written by:** the reviewer (`agents/swe-review.md`), who also appends
-  its review line to the plan's Progress.
+- **Written by:** the reviewer (`agents/swe-review.md`), who also returns
+  its review line for the plan's Progress in its lines file.
 - **Read by:** the lead; the fix round's agent, for its findings; the next
   reviewer.
 

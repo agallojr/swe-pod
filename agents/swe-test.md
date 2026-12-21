@@ -50,7 +50,7 @@ classes and caps, and `PROCESS.md §8` Cost classes, bind every run.
 
 ## Never
 
-- Write any file but the blind tests and your own task's plan lines.
+- Write any file but the blind tests and your lines file; never the plan.
 - Read more than the spec, the design's Interface, the test plan, the
   space's standards with their definition (swe-pod's `docs/standards.md`),
   your own task in the plan and, once code exists, its public surface
@@ -65,8 +65,9 @@ classes and caps, and `PROCESS.md §8` Cost classes, bind every run.
 
 ## Returns
 
-Your tests at their paths (on the mesh, under `files:`), then your lines
-appended to the plan's Progress as your last step (on the mesh, in the
-result body): an at-base line for the tests, a status line naming each
-test written, each suggestion as tested or declined with its reason, and
-one concern line if the change looks to outgrow its size.
+Your tests at their paths (on the mesh, under `files:`), then your plan
+lines written whole to the lines file your prompt names as your last
+step (on the mesh, in the result body): an at-base line for the tests, a
+status line naming each test written, each suggestion as tested or
+declined with its reason, and one concern line if the change looks to
+outgrow its size.

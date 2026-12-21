@@ -6,9 +6,9 @@ and what "where are we?" is answered from. Trust it and the git logs over
 memory.
 
 - **Path:** `changes/<id>/plan.md`.
-- **Written by:** the Tasks, in a full change the spec author or a fresh
-  planner, else the lead at the go. The Progress, the lead, and each member
-  its own task's lines (below). The Outcome, the lead at integrate.
+- **Written by:** the Tasks, in a full change the spec author or a fresh planner, else
+  the lead at the go. The Progress, the lead, appending each member's own lines as the
+  member returns them (below). The Outcome, the lead at integrate.
 - **Read by:** every role, except that the test agent reads only its own
   task's entry.
 
@@ -58,9 +58,12 @@ One entry per task, in the order they can run:
 
 The last section, append only: one event per line,
 `- <YYYY-MM-DDTHH:MMZ> <event>`, a continuation line indented two spaces.
-A member appends its own task's lines at the end of the file in one
-write; on the mesh it returns them in its result and the lead appends
-them. Every event takes one of these forms; none is free-form.
+Only the lead writes the plan. A member returns its own task's lines:
+locally in its lines file, `<worktree>.lines` beside its task's worktree,
+written whole as its last step; on the mesh in its result. The lead
+appends them at the end of the Progress as written, then files the plan,
+so two members finishing at once never write the same file. Every event
+takes one of these forms; none is free-form.
 
 Written by a member, for its own task:
 

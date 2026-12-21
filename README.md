@@ -59,21 +59,25 @@ Each role is an agent defined in `agents/swe-<role>.md`, and named
 its own work, and every role runs on Opus.
 
 - **Human**: you. Approves the spec, which is the go, and says when to merge.
-- **Lead**: your own session from the go. Creates branches, keeps the plan,
-  dispatches the other roles, makes rulings, and merges on your word. Writes
-  no code, tests or spec.
-- **Spec**: draws out your intent one question at a time and writes the spec
-  and design. It can be your own session, a subagent or a mesh agent; for the
+- **Lead** (`swe.lead`): your own session from the go, which reads
+  `agents/swe-lead.md` and acts as it; the pod never starts a lead
+  subagent. Creates branches, keeps the plan, dispatches the other roles,
+  makes rulings, and merges on your word. Writes no code, tests or spec.
+  It runs only where the space's librarian role is held (on a mesh, the
+  node holding `mesh.librarian`), so another node, however heavy, cannot
+  lead a pod; place roles on it instead.
+- **Spec author** (`swe.spec`): draws out your intent one question at a time and writes
+  the spec and design. It can be your own session, a subagent or a mesh agent; for the
   latter two the lead relays its questions and your answers.
-- **Plan** (full only): writes the plan's tasks and the test plan, by the
+- **Planner** (`swe.plan`, full only): writes the plan's tasks and the test plan, by the
   spec author or, on request, a fresh planner.
-- **Build**: writes code, unit tests and shipped docs, test first.
-- **Test**: only writes blind tests from the spec, when a requirement calls
-  for them, and stays blind.
-- **Review**: reviews a task, a fix round or the whole change from its docs
-  and diffs, and changes nothing. The whole-change review, in every size,
-  audits the change's docs and runs verify, its results in the review.
-- **Doc** (full only, when users see the change): brings the user manual,
+- **Builder** (`swe.build`): writes code, unit tests and shipped docs, test first.
+- **Test agent** (`swe.test`): only writes blind tests from the spec, when a requirement
+  calls for them, and stays blind.
+- **Reviewer** (`swe.review`): reviews a task, a fix round or the whole change from its
+  docs and diffs, and changes nothing. The whole-change review, in every size, audits
+  the change's docs and runs verify, its results in the review.
+- **Writer** (`swe.doc`, full only, when users see the change): brings the user manual,
   install instructions and README guide sections in line with the spec.
 - **Librarian**: the Project Space's only writer. Checks each doc and
   commits it; on a mesh, the node holding `mesh.librarian`, where the lead

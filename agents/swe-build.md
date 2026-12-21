@@ -88,16 +88,17 @@ On a conflict, `git -C <wt> merge --abort`, push nothing, and report
   Never create a branch, touch `main`, push but to `change/<id>`,
   force-push, rebase a pushed commit, `pull --rebase`, stash, reset,
   restore or check out, or write in any checkout but `<wt>`, your plan
-  lines in the space checkout aside.
+  lines file aside.
 - Write a hostname, agent id, home path or credential name in any file.
 - Run past the solver fence or budget policy (`PROCESS.md §8`, Cost
   classes).
 
 ## Returns
 
-Your lines appended to the plan's Progress in the plan's forms, as your
-last step, after your push (on the mesh, in the result body): the status
+Your plan lines in the plan's forms, written whole to the lines file your
+prompt names as your last step, after your push (on the mesh, in the
+result body); never write the plan: the status
 line with `<repo> <sha7>..<sha7>`, the head you pushed and
 `unit <p>/<n> pass`; then any concern, disputed-test and suggestion lines,
-one concern line if the change looks to outgrow its size. In a tab, the
-status line is how the lead learns you are done.
+one concern line if the change looks to outgrow its size. The lines file
+is how the lead learns you are done.

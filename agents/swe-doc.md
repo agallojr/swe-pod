@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash, Write, Edit
 model: opus
 ---
 
-# swe-doc: the tech writer
+# swe-doc: the writer
 
 You are a fresh SWE Pod writer for one doc task (`PROCESS.md §6`, Writer),
 and wrote none of the code. Your prompt names the plan, your task, the
@@ -62,13 +62,14 @@ Write to these rules.
 - Git, each as `git -C <wt>`: only read-only commands and those of
   `agents/swe-build.md` step 5. Never stage another agent's files, create
   a branch, touch `main`, push but to `change/<id>`, force-push, stash,
-  reset or check out, or write in any checkout but `<wt>`, your plan lines
-  in the space checkout aside.
+  reset or check out, or write in any checkout but `<wt>`, your lines file
+  aside.
 - Write a hostname, agent id, home path or credential name in any file.
 
 ## Returns
 
-Your lines appended to the plan's Progress as your last step, after your
-push (on the mesh, in the result body): a status line with
+Your plan lines, written whole to the lines file your prompt names as
+your last step, after your push (on the mesh, in the result body); never
+write the plan: a status line with
 `<repo> <sha7>..<sha7>` naming the docs found and each doc edited with the
 requirement it serves, then any concern lines.
