@@ -31,7 +31,7 @@ gh=
 use_local=no
 path=
 pods=$HOME/pods
-lib=mesh.librarian
+lib=none
 mesh=auto
 dry=no
 repos=
@@ -63,8 +63,8 @@ Usage: new-space.sh --name <name> --repo <path> [--repo <path> ...]
                 another repo's work tree
   --pods        the folder task worktrees go in, made if missing and put
                 on the git gate's allowlist (default: ~/pods)
-  --librarian   on a mesh, the role that files into the space
-                (mesh.librarian)
+  --librarian   on a mesh, the role that gatekeeps the space as its
+                only writer (default none: open to every agent)
   --no-mesh     treat this machine as no mesh node
   --dry-run     print the plan and change nothing
 EOF

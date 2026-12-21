@@ -63,9 +63,10 @@ its own work, and every role runs on Opus.
   `agents/swe-lead.md` and acts as it; the pod never starts a lead
   subagent. Creates branches, keeps the plan, dispatches the other roles,
   makes rulings, and merges on your word. Writes no code, tests or spec.
-  It runs only where the space's librarian role is held (on a mesh, the
-  node holding `mesh.librarian`), so another node, however heavy, cannot
-  lead a pod; place roles on it instead.
+  It runs on a node that may file into the space: on a mesh, any node
+  when the space is open (`librarian: none` in `spaces.yaml`), or only the
+  node holding its gatekeeping role when it names one. Elsewhere, place
+  roles on a node instead.
 - **Spec author** (`swe.spec`): draws out your intent one question at a time and writes
   the spec and design. It can be your own session, a subagent or a mesh agent; for the
   latter two the lead relays its questions and your answers.
@@ -79,9 +80,10 @@ its own work, and every role runs on Opus.
   the change's docs and runs verify, its results in the review.
 - **Writer** (`swe.doc`, full only, when users see the change): brings the user manual,
   install instructions and README guide sections in line with the spec.
-- **Librarian**: the Project Space's only writer. Checks each doc and
-  commits it; on a mesh, the node holding `mesh.librarian`, where the lead
-  runs.
+- **Librarian**: agent-mesh's `space-librarian` skill, which every space
+  write goes through. It checks each doc and commits it, run by the lead's
+  session. On a mesh that gatekeeps the space, only the node holding its
+  librarian role runs it, and the lead runs there too.
 
 On a mesh, `pod.yaml`'s `placement:` says where each role runs: `local`, or an
 environment class such as `linux-server` (`MESH.md`).

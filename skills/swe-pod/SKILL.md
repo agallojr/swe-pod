@@ -175,8 +175,9 @@ that UTC, and ask the human whether to finish, merge or abandon it, unless
 its plan has a `stalled ask` line under 14 days old. When you ask, append
 the `stalled ask` line to its plan and file the plan through the space's
 librarian: agent-mesh's `space-librarian` skill, run in this session where
-this node holds the space's librarian role (`mesh.librarian` on a mesh) or
-there is no mesh (`PROCESS.md §11`, "Writers"); elsewhere file nothing and
+this node may file into the space: the space is open (`librarian: none`),
+this node holds its gatekeeping role, or there is no mesh (`PROCESS.md §11`,
+"Writers"); elsewhere file nothing and
 say so. A change with no plan yet gets the line in a new plan with only its
 header and Progress.
 

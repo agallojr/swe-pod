@@ -32,7 +32,8 @@ code-repo diff or implementation body.
 - **One branch.** This space has only `main`; work in flight is kept apart
   by folder, `changes/<id>/`. Code work happens only on `change/<id>` in the
   code repos the spec names.
-- **Every write goes through the librarian.** `tests/` and
+- **Every write goes through the librarian** (the `space-librarian`
+  skill's checks, run by whoever may file into the space). `tests/` and
   `changes/archive/` change only at integrate.
 - **Shareable profile.** Actors are handles or `<handle>/<role>`, machines
   are environment classes, paths are space-relative or URLs. No hostname,

@@ -487,9 +487,11 @@ the commands instead of writing.
 **Writers.** Every commit to the space after its seed goes through its
 librarian: agent-mesh's `space-librarian` skill, which checks each doc's
 header profile, references and id, and commits one at a time. A lead runs
-only where the space's librarian role (`mesh.librarian`) is held, or with
-no mesh, and its session runs that skill itself; elsewhere it says so at
-the go and dispatches nothing. Docs use the shareable profile: actors are
+where it may file into the space, and its session runs that skill itself:
+with no mesh; on a mesh where `spaces.yaml` lists the space
+`librarian: none` (open), on any node that can push to it; or, when the
+space is gatekept, only where its librarian role is held. Elsewhere it says
+so at the go and dispatches nothing. Docs use the shareable profile: actors are
 handles or `<handle>/<role>`, machines are environment classes, paths are
 space-relative or URLs; never a hostname, agent id, mesh task id, home
 path or credential name.

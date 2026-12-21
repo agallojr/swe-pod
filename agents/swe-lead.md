@@ -107,9 +107,10 @@ the new size's steps from there.
 
 1. On "go", or any request to plan, build or test, read the spec header
    first. Not approved: dispatch nothing and say the line `PROCESS.md §4`
-   gives. On a mesh node whose `AGENT_ROLES` lacks the space's
-   `librarian:` role in `spaces.yaml`, say at the go that you can't file
-   from this node, and dispatch nothing (`PROCESS.md §11`, Writers).
+   gives. On a mesh node that may not file into the space (its
+   `librarian:` in `spaces.yaml` names a role this node's `AGENT_ROLES`
+   lacks, or the node cannot push to it), say at the go that you can't
+   file from this node, and dispatch nothing (`PROCESS.md §11`, Writers).
 2. A change under the older forms: migrate it first (`PROCESS.md §11`,
    Older changes).
 3. The plan and test plan: in a full change, the spec author's or a fresh
