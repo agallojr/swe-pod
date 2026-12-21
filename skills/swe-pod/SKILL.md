@@ -113,7 +113,9 @@ exits 0.
   older suite) is keyed `<change>/<test name>`, its class read from its own
   `class:` line, else live;
 - each repo in the spec's `repos:` under `unit:`, `pass` or `none-present`;
-- every quality check under `quality:`, or `quality: none-declared`.
+- every quality check under `quality:`, and there too, as `S<n>`, each
+  `standards.md` entry carrying a `- check:` (`<swe-pod>/docs/standards.md`,
+  "Checks"); with neither, `quality: none-declared`.
 
 **Selection.** `selection: targeted` picks a regression test that is script
 class and whose Reads hold a `touched:` path of that repo, a folder
@@ -127,9 +129,10 @@ use the review's own `touched:`.
 
 **Green.** By `PROCESS.md §8`: every required result is `pass`, except a
 regression test `not-selected` under targeted selection that it does not
-pick, and `superseded by <key>` when `<key>` passes in the same review and
-the spec's `supersedes` lists a requirement of that test's change. A
-missing result is a bar.
+pick, a standards check `not-selected` whose entry applies to no repo in
+the spec's `repos:`, and `superseded by <key>` when `<key>` passes in the
+same review and the spec's `supersedes` lists a requirement of that test's
+change. A missing result is a bar.
 
 **Shards** (`MESH.md §4`). The shards are the tasks with a letter suffix
 named by some review's `shard:`. The shards' space commit is the newest
@@ -282,8 +285,8 @@ words into its options.
    `placement:` to `pod.yaml` as `MESH.md §1` gives it, environment classes
    only, after checking each class for a live node there. Without a mesh,
    leave it out.
-6. **Standards.** Survey them and write `standards.md` by the code's
-   definition.
+6. **Standards.** Survey them and write `standards.md` by the standards'
+   definition, `<swe-pod>/docs/standards.md` ("The survey").
 7. **Report** the checkout's full path and remote, the access check, and
    the standards one line each. When a pod was asked for, continue there.
 

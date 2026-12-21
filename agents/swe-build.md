@@ -18,7 +18,9 @@ stay in the prompt and go in no file.
 
 Read your task in the plan, the spec's requirements and scenarios it
 serves, the design, the test plan's rows for them, the space's standards
-for your repo, the rulings in the plan's Progress, and the code in `<wt>`.
+for your repo (where two disagree, the higher level wins: swe-pod's
+`docs/standards.md`), the rulings in the plan's Progress, and the code in
+`<wt>`. A standard you think is missing goes in a concern line.
 A fix round reads the review its dispatch names. Open `PROCESS.md` only
 for a question those leave open.
 

@@ -29,6 +29,10 @@ verifies also gives verify's results.
   `not-selected` or `superseded by <key>`. Whether they are green is the
   process's rule ("Tests and verify"). Failures are summarized in the
   body; logs appear only as space-relative paths or URLs.
+- `quality:` gives each spec check as `Q<n>` and each standards entry's
+  check as `S<n>` (the standards' definition, "Checks"), `not-selected`
+  for one that applies to no repo of the spec's `repos:`. With neither,
+  `quality: none-declared`.
 - A mesh verify shard writes a review with `shard:` and `tests:` and the
   results of what it ran only.
 
@@ -51,7 +55,7 @@ regression: {<change>/<test>: <result>, ...}
 unit: {<repo>: <pass|fail|none-present>}
 at_base_fail: {<repo>: [<test id>, ...]}
 at_base_from: <review file name|this>
-quality: {Q<n>: <pass|fail>}   # or quality: none-declared
+quality: {Q<n>: <pass|fail>, S<n>: <pass|fail|not-selected>}   # or none-declared
 suggestions: {T<n>.TS<k>: <result>}
 wall_time_s: <integer>
 # A mesh verify shard only:

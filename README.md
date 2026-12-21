@@ -14,7 +14,8 @@ The pod is defined in three places: the process, `PROCESS.md`; the roles,
 | design | approaches, the one picked, the interface tests drive; optional in a light change |
 | plan | the tasks, and the progress of every one |
 | test plan | one row per scenario of the spec: what checks it, at what cost |
-| code | the deliverable, and the standards it is held to |
+| code | the deliverable |
+| standards | what the work is held to, which source wins, when it went stale; swe-pod's product standards |
 | tests | unit tests and blind tests; code |
 | review | a reviewer's findings, and verify's results |
 | user docs | anything a user reads; unspecified |
@@ -24,8 +25,9 @@ space follows the swe-pod checkout installed on the node.
 
 The SWE Pod can sit on top of an ***Agent Mesh***, distributed agents using a
 git repo as a message bus, which is useful for placing agents (the reviewer
-that runs verify, say) on specific hardware. `MESH.md` holds the rules a pod adds on a mesh.
-Without one, every agent runs locally and you never need `MESH.md`.
+that runs verify, say) on specific hardware. `MESH.md` holds the rules a
+pod adds on a mesh. Without one, every agent runs locally and you never
+need `MESH.md`.
 
 The process is ***sized*** per change:
 
@@ -115,9 +117,12 @@ local clones of its code repos:
 The `swe-pod` skill shows the plan (`new-space.sh --dry-run`) and, on your
 yes, creates a private GitHub repo `<you>/my-project-space`, seeds it and
 records the pod's access. The lead then surveys your coding and test
-standards, from your Claude guidance and the repos' instruction and linter
-files, into the space's `standards.md`, offering a common default (PEP 8 for
-Python) where it finds none.
+standards into the space's `standards.md`, as `docs/standards.md` defines
+them: from the repos' instruction and linter files, your Claude guidance and
+swe-pod's own product standards, in that order of precedence, offering a
+common default (PEP 8 for Python) where none speaks. At each go the lead
+reports any entry whose source moved since, and waits for your word to
+refresh it or go on. A standard is added or changed only on your word.
 
 ## Usage
 

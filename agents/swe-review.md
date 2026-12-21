@@ -53,7 +53,9 @@ review's definition). Skip a point only with `n/a` and why.
    repo's patterns are, and handles the errors and edges the scenarios
    name.
 5. **Standards.** Each entry of the space's standards bearing on the diff,
-   cited as `S<n>`.
+   cited as `S<n>`; where two disagree, the higher level wins (swe-pod's
+   `docs/standards.md`, the standards' definition). A standard you think
+   is missing is a concern line in the plan, not a finding.
 6. **Suggestions.** Whether the unit tests cover each "for the reviewer"
    part routed to you.
 7. **Whole change only.** Completeness and coherence across tasks and
@@ -72,9 +74,13 @@ finding it carries whether it is closed or open.
 When your task verifies, run what `PROCESS.md §8` Verify lists, by its
 Selection, in `<wt>` at the heads the dispatch names, within the test
 plan's caps, after checking the package imports from `<wt>` (print its
-`__file__`). Take `touched:` from `git -C <wt> diff --name-only <base>
-<head>`. Then the unit suites at the base: reuse the base run of an earlier
-review while that base is unchanged, else run them after
+`__file__`). That includes each standards entry's `- check:` that applies
+to a repo the spec names, run from that repo's `<wt>` at its head and
+given as `S<n>` under `quality:`; one that applies to none is
+`not-selected` (the standards' definition, "Checks"). Take `touched:`
+from `git -C <wt> diff --name-only <base> <head>`. Then the unit suites at
+the base: reuse the base run of an earlier review while that base is
+unchanged, else run them after
 `git -C <wt> checkout --detach <base sha>`. Put the results in your
 review's front matter; a mesh shard follows `MESH.md §4`. The test plan's
 classes and caps bind every run. On a failure, give the failing output and

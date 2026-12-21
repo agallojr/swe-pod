@@ -1,7 +1,7 @@
 # Doc: the code
 
 The deliverable. The pod says nothing about what code looks like beyond
-the standards it is held to and where it goes.
+the standards it is held to (`docs/standards.md`) and where it goes.
 
 - **Lives in:** the code repos `pod.yaml` names, on `change/<id>` until
   merged. Unit tests and reference docs (docstrings, API docs, `--help`)
@@ -13,34 +13,7 @@ the standards it is held to and where it goes.
 
 ## Standards
 
-The space's `standards.md` lists every standard code, tests and docs are
-held to, and is where the operator's guidance enters the work. The lead
-surveys it at setup, or at the first pod in a space whose `standards.md`
-has no `- surveyed:` line:
-
-- the operator's loaded guidance, by file, section and sha where it has
-  one, else verbatim;
-- each code repo's own instruction, contributor, linter, formatter and
-  test-runner files, by reference;
-- for an area with none, its community standard (PEP 8 for Python) as
-  `default, unconfirmed`, until the human confirms it.
-
-Builders meet the entries that bear on their repo; reviewers cite them as
-`S<n>`. The operator's limits (git gate, solver-run fence, budget policy)
-are not standards: they bind every session as the guidance itself.
-
-```markdown
-# Standards: proj:<project>
-
-- surveyed: <handle> <YYYY-MM-DDTHH:MMZ>
-
-### S<n> <title>
-- area: <code|tests|docs|other>
-- applies to: <all|a repo|a language|a path>
-- source: <repo>:<path>@<sha7> | <URL> | verbatim, from the operator's guidance
-- status: <found|default, unconfirmed|default, confirmed by <handle>>
-<for a verbatim source, the text that bears on the work>
-
-## Not found
-- <each area with none, what was looked for, any default suggested>
-```
+The code, its tests and its docs are held to the space's standards. Their
+levels, survey, staleness check, checks and amendments are the standards'
+definition, `docs/standards.md`, and swe-pod's own product standards are
+in it.

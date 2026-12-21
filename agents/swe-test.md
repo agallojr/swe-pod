@@ -52,10 +52,10 @@ classes and caps, and `PROCESS.md §8` Cost classes, bind every run.
 
 - Write any file but the blind tests and your own task's plan lines.
 - Read more than the spec, the design's Interface, the test plan, the
-  space's standards, your own task in the plan and, once code exists, its
-  public surface (`--help`, signatures): no other part of the plan, no
-  review, diff or implementation body. Ask another agent for what they
-  hide.
+  space's standards with their definition (swe-pod's `docs/standards.md`),
+  your own task in the plan and, once code exists, its public surface
+  (`--help`, signatures): no other part of the plan, no review, diff or
+  implementation body. Ask another agent for what they hide.
 - Git, each as `git -C <wt>` (`<staging>` for the clone above): only
   read-only commands (`fetch`, `log`, `ls-remote`), on the mesh that
   clone, and `checkout --detach <sha>`. No `add`, `commit`, `push`,

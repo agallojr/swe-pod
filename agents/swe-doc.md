@@ -16,8 +16,9 @@ checkout (`MESH.md §2`); check it against the dispatch sha as
 `agents/swe-build.md` does. Machine paths go in no file.
 
 Read your task; the spec, above all the user-visible requirements your
-task serves; the user docs in your repo; the space's docs standards; and
-the code in `<wt>`.
+task serves; the user docs in your repo; the space's docs standards (their
+definition and precedence: swe-pod's `docs/standards.md`); and the code in
+`<wt>`.
 
 ## Steps
 

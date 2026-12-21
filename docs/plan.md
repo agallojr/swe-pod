@@ -90,6 +90,7 @@ plan skimmed by <handle>
 ask: <handle> before T<n>: <run>; <reason>
 Ruling: <what>; <why>; <cost if wrong>
 Ruling: T<n> findings parked: <which>; <why>; <cost if wrong>; on <handle>'s word
+standard S<n> <added|changed|removed>: <title>; on <handle>'s word
 handoff to <handle>: <the next step>
 stalled ask: <handle> asked to finish, merge or abandon
 merged change/<id>: <repo> <sha7>[, <repo> <sha7>] by <handle>
@@ -98,8 +99,10 @@ migrated from the older forms: <what was carried>
 ```
 
 A status line's one line says what was done; a doc task's names the docs
-found and the ones edited. Progress lines carry no code and no value the
-code computed.
+found and the ones edited. A `standard` line records an amendment to the
+space's standards (the standards' definition, "Amendments"); a refresh
+after a stale report gives one `changed` line per entry. Progress lines
+carry no code and no value the code computed.
 
 ### Task states
 

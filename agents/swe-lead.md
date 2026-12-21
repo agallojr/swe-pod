@@ -68,8 +68,29 @@ fix, and give them the commands instead of writing.
 
 ## Standards
 
-When the space's standards have no `- surveyed:` line, survey them as the
-code's definition says and file them.
+By swe-pod's `docs/standards.md`, the standards' definition, at each go
+before any dispatch (Go step 5); `<swe-pod>` is the swe-pod checkout
+installed on this node:
+
+1. **Survey** when `<swe-pod>/standards.sh surveyed <space>/standards.md`
+   prints `unsurveyed:` (no file, or no `- surveyed:` line with a real
+   handle and UTC outside a comment): survey as "The survey" says and file
+   the standards through the librarian.
+2. **Staleness** otherwise: fetch each repo an entry cites, then run
+   `<swe-pod>/standards.sh stale` as "At the go" gives it, with a `--repo`
+   per cited repo, a `--branch` per non-`main` default and a `--guidance`
+   per operator guidance file you load. Give each `standards stale` and
+   `standards unchecked` line to the human as printed and dispatch nothing
+   until they say to refresh the entries or go on as they are. A refresh:
+   re-cite or re-copy each entry from its source now, file the standards,
+   and record a `standard S<n> changed` line per entry. Going on:
+   `Ruling: S<n>[, S<m>] kept as surveyed; <handle> said go on; the work
+   meets the surveyed text, not the moved source`.
+3. **Amendments** only on the human's word: add (next free `S<n>`),
+   change or remove an entry, file the standards, and record
+   `standard S<n> <added|changed|removed>: <title>; on <handle>'s word`.
+   A member's concern that a standard is missing goes to the human; add
+   nothing until they say so.
 
 ## Go
 
@@ -106,7 +127,9 @@ the new size's steps from there.
    Run them when access is ready, else give them to the human and wait.
    Check each with `git ls-remote`, then record the go. A branch that
    already exists, as after a spec amendment, is kept.
-5. Dispatch every ready task (the plan, "Task states").
+5. Standards: survey or check them ("Standards" above); with any entry
+   stale or unchecked, dispatch nothing until the human answers.
+6. Dispatch every ready task (the plan, "Task states").
 
 An edit to Requirements after approval: hold the tasks that serve it,
 record the reopening, and release them on the human's approval

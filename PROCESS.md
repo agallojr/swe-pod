@@ -21,14 +21,16 @@ The pod is defined in three places, each said once:
 | the design | `docs/design.md` | approaches, the one picked, the interface tests drive; optional in a light change |
 | the plan | `docs/plan.md` | the tasks, and the progress of every one |
 | the test plan | `docs/test-plan.md` | an enumeration, one row per scenario of the spec |
-| the code | `docs/code.md` | the deliverable, and the standards it is held to |
+| the code | `docs/code.md` | the deliverable |
+| the standards | `docs/standards.md` | what the work is held to, which source wins, when it went stale; swe-pod's product standards |
 | the tests | `docs/test-code.md` | unit tests and blind tests; code |
 | the review | `docs/review.md` | a reviewer's findings, and verify's results |
 | the user docs | `docs/document.md` | anything a user reads; unspecified here |
 
 The operator's guidance binds every role. Its standards reach the work
-through the space's standards (the code's definition); its limits (the
-git gate, the solver-run fence, the budget policy) bind every session
+through the space's standards (the standards' definition), beside each
+repo's own config and swe-pod's product standards; its limits (the git
+gate, the solver-run fence, the budget policy) bind every session
 directly. Docs filed under an earlier version of this file are never
 edited.
 
@@ -131,6 +133,11 @@ Every role runs on Opus.
 
 - Lead: dispatch nothing for a spec that is not approved. Given "go" on
   one, say: `Not dispatched: the spec at <its path> awaits approval.`
+- Lead: at each go, before dispatching any task, survey the space's
+  standards when they are missing or unfilled, else check them for
+  sources that moved (the standards' definition, "The survey" and "At the
+  go"). While an entry is reported stale or unchecked, dispatch nothing
+  until the human says to refresh it or go on.
 - A change's state is read from its docs, never set by hand:
 
 | State | Read from |
@@ -209,7 +216,8 @@ files in it.
 - If your task leaves something open whose answer changes the result,
   return NEEDS_CONTEXT with the question rather than guess.
 - Work test first: failing test, watch it fail, minimal code, watch it
-  pass, meeting the standards that bear on your repo. Before the red run,
+  pass, meeting the standards that bear on your repo; where two disagree,
+  the higher level wins (the standards' definition). Before the red run,
   check (print `__file__`) that the package imports from `<wt>`, not from
   an editable install in the main clone's venv. Run the repo's unit suite
   once before reporting. In a repo with no unit suite, a done-when check
@@ -228,6 +236,8 @@ files in it.
   and the failure you expect, with no value the code computed. The lead
   sends it to the test agent only when it covers a risk no planned test
   covers, and otherwise to the reviewer.
+- A standard you think is missing goes in a concern line; only the
+  human's word adds one (the standards' definition, "Amendments").
 - Report by appending your lines to the plan's Progress: a status of DONE,
   DONE_WITH_CONCERNS, BLOCKED or NEEDS_CONTEXT, with your commit range and
   unit count, and any concerns, disputes and suggestions.
@@ -322,7 +332,8 @@ the environment class its task names:
   being `git merge-base origin/<default> <head>` (the go's sha until §10
   step 1 merges the default branch in). A base run is reused from an
   earlier review while that base is unchanged;
-- every quality check in the spec.
+- every quality check in the spec, and each standards entry's check that
+  applies to a repo the spec names (the standards' definition, "Checks").
 
 It gives the commit set and a result for every scenario, unit suite,
 quality check, suggestion test and regression test in its review.
@@ -335,8 +346,9 @@ operator's word.
 **Green.** A unit suite passes when no test that passed at the base fails
 at the head; a test failing at both is listed as failing at base and bars
 nothing. Verify is green when every result is a pass, except a regression
-test that targeted selection did not pick, or one the spec supersedes whose
-replacement passed in the same review.
+test that targeted selection did not pick, one the spec supersedes whose
+replacement passed in the same review, or a standards check that applies
+to no repo the spec names.
 
 **Routing a failure.** Lead:
 
@@ -425,7 +437,7 @@ You are the lead, with the human.
   space.yaml    memory-space manifest
   pod.yaml      repos, merge order, placement
   AGENTS.md     read order for anyone arriving cold
-  standards.md  the standards the work meets (the code's definition)
+  standards.md  the standards the work meets (the standards' definition)
   tests/        regression suite and its test plan
   changes/<id>/ one folder per change, its docs at the paths their
                 definitions give
