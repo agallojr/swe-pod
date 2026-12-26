@@ -24,6 +24,9 @@ wants the work run. Every other doc of the change traces to it.
   (`add-vqls-backend/R1.S1`). Requirements of integrated specs this change
   alters go under `supersedes`. A fix that restores behavior an integrated
   spec already requires may cite that requirement instead of a new one.
+- `issues` lists the ids of the space's open issues the change takes up
+  (`docs/issue.md`); none, the line is left out. At integrate the lead
+  closes them and moves them to `issues/archive/` (`PROCESS.md` §10).
 - A light spec keeps Why, Requirements and Open calls, and the other
   sections only when they carry something. A short design may sit in the
   spec as its `## Design` section (the design's definition).
@@ -51,6 +54,7 @@ wants the work run. Every other doc of the change traces to it.
 - owner: <handle>
 - repos: [<repo>, ...]
 - supersedes: [<change>/R<n>, ...]
+- issues: [<issue id>, ...]
 
 ## Why
 <the problem this solves, in the human's words>

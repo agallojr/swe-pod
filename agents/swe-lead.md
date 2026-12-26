@@ -308,7 +308,10 @@ On "throw it away", confirm, then mark the spec abandoned.
    ```
 
    Record the merge, then the update commit in the librarian's integrate
-   mode, moves given as renames.
+   mode, moves given as renames. The same commit closes and moves into
+   `issues/archive/` each issue the change took up or satisfied, and adds
+   a new issue in `issues/` for each item the change leaves outstanding
+   (`PROCESS.md` §10 Update, §11 Issues; `docs/issue.md`).
 4. Prune: also remove each task's worktree and the go's local branch, as
    on abandon: `git -C <node clone> worktree remove <worktree>` and
    `git -C <node clone> branch -d change/<id>`.

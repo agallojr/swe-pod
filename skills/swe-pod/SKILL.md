@@ -30,7 +30,8 @@ paths are relative to the space root.
 ### 1.1 Where and how
 
 - Read `AGENTS.md`, `pod.yaml`, `space.yaml`, then for each open change its
-  spec, design, plan, test plan and reviews, then `decisions/`.
+  spec, design, plan, test plan and reviews, then `decisions/`, then the
+  open issues in `issues/` (`PROCESS.md §11`, Issues).
 - Read as committed, with `git -C <space> show HEAD:<path>` and
   `git -C <space> ls-tree -r --name-only HEAD`. An uncommitted file is not
   a doc.

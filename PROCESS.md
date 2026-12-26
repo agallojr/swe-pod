@@ -185,7 +185,9 @@ agent, with the lead relaying, follows `MESH.md` "Relayed spec".
 
 Write the spec by its definition: requirements, each with scenarios, the
 quality checks verify runs, and the human's planning instructions. Write
-the design where the size calls for one (§3).
+the design where the size calls for one (§3). Where the change takes up
+issues from the space's `issues/` (§11), the spec lists them (`issues:`),
+and each gets the change's id in its `change:`.
 
 Ask the human to read Why and Scope, then Requirements, then Open calls:
 would they be content if the pod built exactly this? Record approval on
@@ -441,7 +443,12 @@ You are the lead, with the human.
    regression suite and their rows into its test plan; move the tests a
    superseded requirement owned into the change's archive folder under
    `superseded-tests/`; mark the spec integrated; archive the change's
-   folder as `changes/archive/<yyyy-mm-dd>-<id>/`.
+   folder as `changes/archive/<yyyy-mm-dd>-<id>/`. In the same commit,
+   close each issue the spec's `issues:` lists, and any other the change
+   satisfied, and move it into `issues/archive/`; and sweep what the
+   change leaves outstanding (a deferred requirement, an open finding, an
+   Open call it did not settle, the part of a taken issue it did not do)
+   into `issues/` as new issues, each citing the change (§11).
 6. **Prune** what can be regenerated, each worktree made for the change's
    tasks (`git -C <clone> worktree remove <wt>`) and any local
    `change/<id>` the go left in the clone, as also when a change is
@@ -459,8 +466,24 @@ You are the lead, with the human.
   changes/<id>/ one folder per change, its docs at the paths their
                 definitions give
   changes/archive/<yyyy-mm-dd>-<id>/
+  issues/       one file per known item of work no change has satisfied
+  issues/archive/  the issues a change took up or satisfied
   decisions/  notes/  lore/
 ```
+
+**Issues.** `issues/` is the space's list of known work: one record per
+bug, gap or wish that no change has satisfied, by its definition
+(`docs/issue.md`). Anyone opens one, the human or any agent, through the
+librarian; it needs no pod. An open issue is edited in place: its status,
+the change that took it up, a progress line. A change's spec lists the
+issues it takes up (§5). At integrate (§10) each issue the change took up
+or satisfied is closed and moves to `issues/archive/`, and what the change
+leaves outstanding is swept into `issues/` as new issues. An abandoned
+change sweeps the same way, and leaves the issues it took up open with
+their `change:` cleared. An issue settled by ordinary work, outside a pod,
+is closed in place with what settled it, and moves at the next integrate.
+Issues move to `issues/archive/` only in an integrate commit. Issues are
+never deleted: one dropped is closed with why.
 
 **The other folders.** `decisions/` holds one record per decision a
 human made about the space or the pod, `<YYYYMMDDTHHMMZ>-<slug>.md`, never
@@ -496,8 +519,8 @@ handles or `<handle>/<role>`, machines are environment classes, paths are
 space-relative or URLs; never a hostname, agent id, mesh task id, home
 path or credential name.
 
-**Arriving cold.** Read `AGENTS.md`, then each open change's plan. Answer
-"where are we?" from those.
+**Arriving cold.** Read `AGENTS.md`, then each open change's plan, then
+the open issues in `issues/`. Answer "where are we?" from those.
 
 **Older changes.** A change opened under the older forms (a `ledger.md`,
 `tasks/` briefs and reports, `evidence/`) is migrated by the lead before

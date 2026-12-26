@@ -17,6 +17,8 @@ docs and the blind tests. The code and user docs live in the code repos
    memory. Where things stand: the `swe-pod` skill, from the plans.
 4. Your task's entry in the plan, and what your role definition says to
    read.
+5. Choosing or shaping the next change: the open issues in `issues/`, one
+   file per known item of work no change has satisfied (`PROCESS.md` §11).
 
 **Exception.** A test agent, which only writes blind tests, reads only the
 spec, the design's Interface, the test plan, `standards.md` and its own
@@ -33,8 +35,11 @@ code-repo diff or implementation body.
   by folder, `changes/<id>/`. Code work happens only on `change/<id>` in the
   code repos the spec names.
 - **Every write goes through the librarian** (the `space-librarian`
-  skill's checks, run by whoever may file into the space). `tests/` and
-  `changes/archive/` change only at integrate.
+  skill's checks, run by whoever may file into the space). `tests/`,
+  `changes/archive/` and `issues/archive/` change only at integrate.
+- **Known work is an issue.** A bug, gap or wish no change has satisfied
+  goes in `issues/`, one file per issue (`docs/issue.md` in swe-pod); a
+  change sweeps what it leaves outstanding there at integrate.
 - **Shareable profile.** Actors are handles or `<handle>/<role>`, machines
   are environment classes, paths are space-relative or URLs. No hostname,
   agent id, mesh task id, home path or credential name.

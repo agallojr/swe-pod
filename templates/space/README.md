@@ -17,6 +17,8 @@ standards.md         the standards the work meets
 tests/               regression suite and its test plan
 changes/<id>/        one folder per change, its docs
 changes/archive/     integrated changes, as <yyyy-mm-dd>-<id>/
+issues/              known work no change has satisfied, one file per issue
+issues/archive/      the issues a change took up or satisfied
 decisions/           <YYYYMMDDTHHMMZ>-<slug>.md, one file per decision
 notes/  lore/        notes and verified gotchas
 ```
